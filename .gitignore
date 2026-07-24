@@ -1,0 +1,104 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Go
+bin/
+*.test
+*.out
+vendor/
+go.work
+go.work.sum
+
+# Docker
+.docker/
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# IntelliJ e IDEs JetBrains
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sistemas operacionais
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+*~
+.directory
+.Trash-*
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Chaves privadas, certificados e credenciais
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+credentials
+credentials.*
+secrets/
+*.secret
+
+# Relatórios de testes e cobertura
+coverage/
+test-results/
+reports/
+junit.xml
+*.lcov
+
+# Temporários, logs e caches
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+.cache/
+tmp/
+temp/
