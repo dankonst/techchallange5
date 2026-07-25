@@ -1,0 +1,10 @@
+NAME                                     IMAGE                                  COMMAND                  SERVICE             CREATED         STATUS                          PORTS
+solidarytech-local-donation-db-1         postgres:16.3-alpine3.20               "docker-entrypoint.s…"   donation-db         2 minutes ago   Up 2 minutes (healthy)          127.0.0.1:5434->5432/tcp
+solidarytech-local-donation-service-1    solidarytech/donation-service:local    "/app/donation-servi…"   donation-service    2 minutes ago   Up About a minute (healthy)     127.0.0.1:8082->8082/tcp
+solidarytech-local-dynamodb-init-1       solidarytech/volunteer-service:local   "python /scripts/dyn…"   dynamodb-init       2 minutes ago   Exited (0) About a minute ago
+solidarytech-local-dynamodb-local-1      amazon/dynamodb-local:2.5.2            "java -jar DynamoDBL…"   dynamodb-local      2 minutes ago   Up 2 minutes (healthy)          127.0.0.1:8000->8000/tcp
+solidarytech-local-localstack-1          localstack/localstack:3.8.1            "docker-entrypoint.sh"   localstack          2 minutes ago   Up 2 minutes (healthy)          127.0.0.1:4566->4566/tcp
+solidarytech-local-localstack-init-1     localstack/localstack:3.8.1            "/bin/sh /scripts/lo…"   localstack-init     2 minutes ago   Exited (0) About a minute ago
+solidarytech-local-ngo-db-1              postgres:16.3-alpine3.20               "docker-entrypoint.s…"   ngo-db              2 minutes ago   Up 2 minutes (healthy)          127.0.0.1:5433->5432/tcp
+solidarytech-local-ngo-service-1         solidarytech/ngo-service:local         "gunicorn --bind 0.0…"   ngo-service         2 minutes ago   Up About a minute (healthy)     127.0.0.1:8081->8081/tcp
+solidarytech-local-volunteer-service-1   solidarytech/volunteer-service:local   "gunicorn --bind 0.0…"   volunteer-service   2 minutes ago   Up About a minute (healthy)     127.0.0.1:8083->8083/tcp

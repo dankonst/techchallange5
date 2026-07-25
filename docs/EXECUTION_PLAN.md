@@ -8,7 +8,7 @@ resultados serem testados, documentados e registrados.
 |---|---|---|---|
 | Fase 0: Estrutura inicial | Criar o repositório, a árvore inicial e os documentos de governança. | Estrutura e arquivos obrigatórios validados pelo Git. | Concluída |
 | Fase 1: Importação e análise dos microsserviços | Importar, inventariar e compreender dependências, contratos, dados e riscos dos três serviços. | Origem e integridade registradas; código integralmente analisado e lacunas documentadas, sem alteração funcional. | Concluída |
-| Fase 2: Execução local e Docker | Executar os serviços localmente e produzir imagens e composição para desenvolvimento. | Build, testes e fluxo local demonstráveis. | Pendente |
+| Fase 2: Execução local e Docker | Executar os serviços localmente e produzir imagens e composição para desenvolvimento. | Builds, healthchecks, smoke, SQS e persistência validados com evidências. | Concluída |
 | Fase 3: Infraestrutura Terraform | Modelar rede, EKS, ECR, RDS, SQS, DynamoDB, IAM, observabilidade e backup. | Planos Terraform revisados e evidenciados antes de qualquer aplicação autorizada. | Pendente |
 | Fase 4: Kubernetes e GitOps | Criar manifests, bases, overlays e aplicações ArgoCD. | Estado desejado versionado e sincronização demonstrável. | Pendente |
 | Fase 5: CI/CD e DevSecOps | Automatizar testes, análise, build, Trivy e publicação de imagens. | Pipelines reproduzíveis, protegidos e evidenciados. | Pendente |

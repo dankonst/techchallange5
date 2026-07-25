@@ -32,30 +32,109 @@ documentada e operável em nuvem.
 
 ## Estado atual
 
-**Código-base oficial importado e analisado.** Os três microsserviços foram
-copiados sem alteração funcional do repositório oficial, com origem e
-integridade registradas em `docs/SOURCE_IMPORT.md`. Nenhuma dependência foi
-instalada e os serviços ainda não foram executados. Não há infraestrutura
-provisionada ou recursos em nuvem.
+**Ambiente local conteinerizado e validado.** Os três microsserviços possuem
+imagens próprias, executam como usuário não root e são orquestrados com dois
+PostgreSQL independentes, DynamoDB Local e LocalStack para SQS. Builds,
+healthchecks, smoke tests, publicação SQS e persistência após reinicialização
+foram comprovados em `docs/evidence/02-docker/`.
+
+Não há infraestrutura provisionada ou recursos externos em nuvem.
 
 ## Requisitos
 
-O código-base declara Python 3.9 ou superior para `ngo-service` e
-`volunteer-service`, e Go 1.21 para `donation-service`. PostgreSQL é uma
-dependência dos serviços de ONGs e doações; DynamoDB atende voluntários e SQS é
-uma integração opcional do fluxo de doações. Os requisitos detalhados e os
-riscos encontrados estão em `docs/APPLICATION_ANALYSIS.md`.
+Para a execução local são necessários:
 
-Git é necessário para o versionamento. Docker, Terraform, Kubernetes e as
-demais ferramentas da stack serão exigidos apenas nas fases correspondentes.
+- Git;
+- Docker Engine com daemon Linux ativo;
+- Docker Compose v2;
+- PowerShell 5.1 ou superior para os scripts principais, ou shell compatível
+  para inicialização e parada.
+
+O ambiente foi validado com Git 2.50.1, Docker 28.2.2, Docker Compose 2.37.1 e
+PowerShell 5.1. Python e Go no host não são necessários, pois dependências,
+testes e builds são executados nos containers.
 
 Nunca armazene credenciais ou segredos neste repositório.
 
 ## Execução local
 
-**Pendente.** A origem informa comandos de referência, mas eles ainda não foram
-validados neste monorepo. As instruções locais serão publicadas somente após a
-execução controlada dos três serviços e de suas dependências na Fase 2.
+Copie os valores locais de exemplo. Eles são fictícios e servem somente para o
+ambiente Docker Compose:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Em Shell:
+
+```sh
+cp .env.example .env
+```
+
+Inicie o ambiente:
+
+```powershell
+.\scripts\start-local.ps1
+```
+
+Ou:
+
+```sh
+sh scripts/start-local.sh
+```
+
+Execute os smoke tests:
+
+```powershell
+.\scripts\smoke-local.ps1
+```
+
+O relatório é salvo em `docs/evidence/02-docker/`.
+
+Visualize os logs:
+
+```powershell
+docker compose logs --follow
+docker compose logs --follow donation-service
+```
+
+Pare o ambiente preservando os volumes:
+
+```powershell
+.\scripts\stop-local.ps1
+```
+
+Para um reset explícito dos dados locais:
+
+```powershell
+.\scripts\stop-local.ps1 -Volumes
+```
+
+O reset remove somente os volumes declarados no Compose. Imagens não são
+removidas e nenhum `prune` é executado.
+
+### Endpoints locais
+
+| Componente | Endereço |
+|---|---|
+| NGO Service | `http://localhost:8081` |
+| Donation Service | `http://localhost:8082` |
+| Volunteer Service | `http://localhost:8083` |
+| PostgreSQL NGO | `localhost:5433` |
+| PostgreSQL Donation | `localhost:5434` |
+| DynamoDB Local | `http://localhost:8000` |
+| LocalStack SQS | `http://localhost:4566` |
+
+### Solução de problemas
+
+- **Daemon indisponível:** inicie o Docker Desktop e confirme `docker info`.
+- **Arquivo `.env` ausente:** copie novamente `.env.example`; nunca versione
+  `.env`.
+- **Porta ocupada:** altere somente a porta do host correspondente no `.env`.
+- **Container não saudável:** execute `docker compose ps` e
+  `docker compose logs <serviço>`.
+- **Dados locais inconsistentes:** faça o reset explícito de volumes e inicie
+  novamente. Essa operação apaga os dados locais.
 
 ## Documentação
 

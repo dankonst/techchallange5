@@ -1,0 +1,19 @@
+SolidaryTech local smoke test
+Timestamp: 2026-07-24T22:50:23.7395924-03:00
+Run ID: 20260724-225023-e69c9753
+
+[PASS] NGO | GET /health | status=ok
+[PASS] NGO | POST /ngos | email=ngo-20260724-225023-e69c9753@example.local
+[PASS] NGO | GET /ngos | registro persistido
+[PASS] Donation | GET /health | status=ok
+[PASS] Donation | POST /donations | id=1
+[PASS] Donation | GET /donations | registro persistido
+[PASS] Donation | SQS publish | evento confirmado
+[PASS] Volunteer | GET /health | status=ok
+[PASS] Volunteer | POST /volunteers | email=volunteer-20260724-225023-e69c9753@example.local
+[PASS] Volunteer | GET /volunteers/<ngo_id> | registro persistido
+
+Resumo:
+NGO=PASS
+Donation=PASS
+Volunteer=PASS

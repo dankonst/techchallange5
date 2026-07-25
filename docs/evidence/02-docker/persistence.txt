@@ -1,0 +1,11 @@
+VerifiedAt=2026-07-24T22:55:59.1055676-03:00
+RestartMethod=docker compose down; docker compose up --detach --wait
+VolumesRemoved=False
+RunId=20260724-225023-e69c9753
+NgoPostgreSQLPersisted=True
+DonationPostgreSQLPersisted=True
+VolunteerDynamoDBPersisted=True
+NgoRowCount=3
+DonationRowCount=2
+DynamoDBItemCount=1
+Result=PASS

@@ -62,6 +62,14 @@ Nenhuma correção funcional foi realizada durante a importação. Modificaçõe
 futuras no código-base serão feitas em mudanças separadas e permanecerão
 registradas no histórico Git do SolidaryTech.
 
+## Adaptações posteriores à importação
+
+A Fase 2 realizou mudanças mínimas e rastreáveis para permitir build e execução
+local. Os hashes acima continuam representando exatamente o checkpoint de
+importação. As alterações posteriores estão descritas em
+`docs/APPLICATION_ANALYSIS.md` e incluem correções de dependência, remoção de
+imports Go sem uso e suporte opcional a endpoints AWS locais.
+
 ## Como atualizar a origem futuramente
 
 1. Crie uma branch de trabalho no SolidaryTech e confirme que o diretório de

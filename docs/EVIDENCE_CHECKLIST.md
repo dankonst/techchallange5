@@ -7,7 +7,7 @@ itens começam pendentes.
 | ID | Requisito | Implementação planejada | Evidência necessária | Caminho da evidência | Status |
 |---|---|---|---|---|---|
 | E01 | Microsserviços funcionais | Importar, analisar, testar e documentar os três serviços. | Execução e testes dos serviços, incluindo o fluxo de doação. | `docs/evidence/01-applications/` | Pendente |
-| E02 | Conteinerização e execução local | Criar Dockerfiles e composição local após a análise das aplicações. | Builds concluídos e serviços em execução local. | `docs/evidence/02-docker/` | Pendente |
+| E02 | Conteinerização e execução local | Criar Dockerfiles e composição local após a análise das aplicações. | Builds, healthchecks, smoke, usuários não root, SQS e persistência comprovados. | `docs/evidence/02-docker/` | Concluído |
 | E03 | Infraestrutura como código | Modelar todos os recursos AWS com módulos e ambientes Terraform. | Formatação, validação e planos revisados. | `docs/evidence/03-terraform/` | Pendente |
 | E04 | Kubernetes no EKS | Definir workloads, configurações, políticas e exposição dos serviços. | Recursos saudáveis, rollout e fluxo funcional no cluster. | `docs/evidence/04-kubernetes/` | Pendente |
 | E05 | CI/CD e DevSecOps | Automatizar testes, lint, build, scan Trivy e publicação no ECR. | Execuções bem-sucedidas e resultados das verificações. | `docs/evidence/05-cicd/` | Pendente |

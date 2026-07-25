@@ -7,14 +7,14 @@
 - [x] Arquivos básicos de governança criados.
 - [x] Plano, arquitetura, decisões e checklists documentados.
 - [x] Nenhuma aplicação fictícia, dependência ou infraestrutura criada.
-- [ ] Primeiro commit revisado e autorizado.
+- [x] Primeiro commit revisado e autorizado.
 
 ## Aplicações e execução local
 
 - [x] Três microsserviços importados e analisados.
 - [x] Requisitos e contratos documentados.
-- [ ] Testes dos serviços executados.
-- [ ] Dockerfiles e Docker Compose implementados e validados.
+- [x] Testes dos serviços executados.
+- [x] Dockerfiles e Docker Compose implementados e validados.
 
 ## Plataforma e entrega
 

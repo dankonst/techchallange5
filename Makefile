@@ -1,19 +1,60 @@
-.PHONY: help setup test lint validate clean
+.PHONY: help setup start stop build test smoke lint validate clean
+
+COMPOSE := docker compose
 
 help:
-	@echo "Targets disponíveis: help setup test lint validate clean"
+	@echo "Targets disponíveis:"
+	@echo "  setup    Valida Docker Compose e o arquivo .env"
+	@echo "  start    Constrói e inicia o ambiente local"
+	@echo "  stop     Para o ambiente preservando volumes"
+	@echo "  build    Constrói as imagens locais"
+	@echo "  test     Executa validações Python e Go nos containers"
+	@echo "  smoke    Executa os smoke tests locais"
+	@echo "  lint     Executa compileall e go vet"
+	@echo "  validate Valida Compose e whitespace do diff"
+	@echo "  clean    Para o ambiente sem remover volumes ou imagens"
 
 setup:
-	@echo "setup: pendente; nenhuma instalação será executada nesta etapa."
+	@test -f .env || (echo "Copie .env.example para .env." && exit 1)
+	@$(COMPOSE) config --quiet
+
+start:
+	@sh scripts/start-local.sh
+
+stop:
+	@sh scripts/stop-local.sh
+
+build:
+	@$(COMPOSE) build
 
 test:
-	@echo "test: pendente; nenhuma suíte de testes foi configurada."
+	@docker build --target validation \
+		-t solidarytech/donation-service:validation \
+		-f applications/donation-service/Dockerfile \
+		applications/donation-service
+	@$(COMPOSE) build ngo-service volunteer-service
+	@docker run --rm --env PYTHONPYCACHEPREFIX=/tmp/pycache --entrypoint python \
+		solidarytech/ngo-service:local -m compileall -q /app
+	@docker run --rm --env PYTHONPYCACHEPREFIX=/tmp/pycache --entrypoint python \
+		solidarytech/volunteer-service:local -m compileall -q /app
+
+smoke:
+	@sh scripts/smoke-local.sh
 
 lint:
-	@echo "lint: pendente; nenhum linter foi configurado."
+	@docker build --target validation \
+		-t solidarytech/donation-service:validation \
+		-f applications/donation-service/Dockerfile \
+		applications/donation-service
+	@docker run --rm --env PYTHONPYCACHEPREFIX=/tmp/pycache --entrypoint python \
+		solidarytech/ngo-service:local -m compileall -q /app
+	@docker run --rm --env PYTHONPYCACHEPREFIX=/tmp/pycache --entrypoint python \
+		solidarytech/volunteer-service:local -m compileall -q /app
 
 validate:
-	@echo "validate: pendente; nenhuma validação automatizada foi configurada."
+	@$(COMPOSE) config --quiet
+	@git diff --check
 
 clean:
-	@echo "clean: pendente; nenhum arquivo será excluído nesta etapa."
+	@$(COMPOSE) down
+	@echo "Volumes e imagens preservados."

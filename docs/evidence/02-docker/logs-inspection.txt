@@ -1,0 +1,3 @@
+InspectedAt=2026-07-24T22:53:26.0488468-03:00
+Services=ngo-service,donation-service,volunteer-service
+ErrorPatternMatches=0

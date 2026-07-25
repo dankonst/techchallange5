@@ -16,13 +16,17 @@ app = Flask(__name__)
 
 AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 DYNAMODB_TABLE = os.getenv("AWS_DYNAMODB_TABLE")
+DYNAMODB_ENDPOINT_URL = os.getenv("AWS_DYNAMODB_ENDPOINT_URL")
 
 if not DYNAMODB_TABLE:
     log.critical("Erro: AWS_DYNAMODB_TABLE não definida.")
     sys.exit(1)
 
 try:
-    dynamodb = boto3.resource("dynamodb", region_name=AWS_REGION)
+    dynamodb_config = {"region_name": AWS_REGION}
+    if DYNAMODB_ENDPOINT_URL:
+        dynamodb_config["endpoint_url"] = DYNAMODB_ENDPOINT_URL
+    dynamodb = boto3.resource("dynamodb", **dynamodb_config)
     table = dynamodb.Table(DYNAMODB_TABLE)
     log.info(f"Conectado à tabela DynamoDB: {DYNAMODB_TABLE}")
 except Exception as e:

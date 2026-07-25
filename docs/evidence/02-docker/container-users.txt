@@ -1,0 +1,3 @@
+ngo-service|user=solidary|uid=10001|gid=10001|non_root=True
+donation-service|user=solidary|uid=10001|gid=10001|non_root=True
+volunteer-service|user=solidary|uid=10001|gid=10001|non_root=True

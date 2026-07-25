@@ -1,0 +1,7 @@
+ngo-db|running|healthy
+donation-db|running|healthy
+dynamodb-local|running|healthy
+localstack|running|healthy
+ngo-service|running|healthy
+donation-service|running|healthy
+volunteer-service|running|healthy

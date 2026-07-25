@@ -1,0 +1,5 @@
+ConfirmedAt=2026-07-24T22:53:29.7235897-03:00
+Queue=solidarytech-donations-local
+DonationId=2
+MessageBody={"id":2,"ngo_id":1,"amount":19.9,"donor_name":"Evidence Donor 20260724-225318","status":"APPROVED","created_at":"2026-07-25T01:53:28.349252Z"}
+Result=PASS

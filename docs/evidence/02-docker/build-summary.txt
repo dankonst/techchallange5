@@ -1,0 +1,7 @@
+Build validation: ngo-service=pip check OK
+Build validation: volunteer-service=pip check OK
+Build validation: donation-service=go mod verify, go test ./..., go vet ./... OK
+Images:
+solidarytech/donation-service:local|71861ed1eb8e|22.2MB
+solidarytech/volunteer-service:local|c72c7bb9f219|218MB
+solidarytech/ngo-service:local|83a273158d37|143MB

@@ -17,6 +17,13 @@ novas. Qualquer mudança deve atualizar este documento e a arquitetura.
 | D10 | Velero e Amazon S3 para backup do Kubernetes | Permite proteger e restaurar recursos e dados de backup do cluster. | Aceita |
 | D11 | `donation-service` como foco de SRE | O processamento de doações é o Hot Path e tem maior impacto no objetivo da plataforma. | Aceita |
 | D12 | Código oficial em `applications/<serviço>/src` | Mantém a separação `src/tests` do monorepo e preserva o código oficial integralmente; nenhuma alteração funcional foi feita durante a importação. | Aceita |
+| D13 | Dois PostgreSQL locais independentes | Isola os schemas de ONG e doação e aproxima a execução local da separação de responsabilidades planejada. | Aceita |
+| D14 | DynamoDB Local para voluntários | Permite validar persistência e contratos sem acessar uma conta AWS real. | Aceita |
+| D15 | LocalStack somente para SQS | Limita a emulação ao serviço necessário pelo Hot Path e evita complexidade local sem benefício. | Aceita |
+| D16 | Imagens-base versionadas | Python 3.11.9 slim, Go 1.21.13 Alpine, Alpine 3.20.3, PostgreSQL 16.3 Alpine, DynamoDB Local 2.5.2 e LocalStack 3.8.1 evitam tags `latest`. | Aceita |
+| D17 | Correções mínimas de dependências | Pin de Werkzeug 2.2.3, remoção do módulo pgx inválido, geração de `go.sum` e remoção de imports Go não usados foram necessários para builds reproduzíveis. | Aceita |
+| D18 | Endpoints AWS locais opcionais | Variáveis opcionais permitem LocalStack/DynamoDB Local; sem elas, os SDKs continuam usando endpoints padrão da AWS. | Aceita |
+| D19 | Aplicações como usuário não root | As três imagens executam como `solidary`, UID/GID 10001, reduzindo privilégios no runtime. | Aceita |
 
 ## Governança
 

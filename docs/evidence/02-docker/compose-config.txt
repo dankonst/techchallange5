@@ -1,0 +1,276 @@
+name: solidarytech-local
+services:
+  donation-db:
+    environment:
+      POSTGRES_DB: solidarytech_donation
+      POSTGRES_PASSWORD: local_donation_password
+      POSTGRES_USER: solidarytech_donation
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      timeout: 3s
+      interval: 5s
+      retries: 12
+      start_period: 10s
+    image: postgres:16.3-alpine3.20
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "5434"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: donation-postgres-data
+        target: /var/lib/postgresql/data
+        volume: {}
+      - type: bind
+        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\donation-service\src\db\init.sql
+        target: /docker-entrypoint-initdb.d/001-init.sql
+        read_only: true
+        bind:
+          create_host_path: true
+  donation-service:
+    build:
+      context: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\donation-service
+      dockerfile: Dockerfile
+    depends_on:
+      donation-db:
+        condition: service_healthy
+        required: true
+      localstack-init:
+        condition: service_completed_successfully
+        required: true
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_REGION: us-east-1
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_SESSION_TOKEN: local
+      AWS_SQS_ENDPOINT_URL: http://localstack:4566
+      AWS_SQS_URL: http://localstack:4566/queue/us-east-1/000000000000/solidarytech-donations-local
+      DATABASE_URL: postgresql://solidarytech_donation:local_donation_password@donation-db:5432/solidarytech_donation?sslmode=disable
+      PORT: "8082"
+    image: solidarytech/donation-service:local
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8082
+        published: "8082"
+        protocol: tcp
+    restart: unless-stopped
+  dynamodb-init:
+    command:
+      - python
+      - /scripts/dynamodb-init.py
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+        required: true
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+      AWS_DYNAMODB_TABLE: SolidaryTechVolunteers
+      AWS_REGION: us-east-1
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_SESSION_TOKEN: local
+    healthcheck:
+      disable: true
+    image: solidarytech/volunteer-service:local
+    networks:
+      solidarytech-local: null
+    restart: "no"
+    volumes:
+      - type: bind
+        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\scripts\dynamodb-init.py
+        target: /scripts/dynamodb-init.py
+        read_only: true
+        bind:
+          create_host_path: true
+  dynamodb-local:
+    command:
+      - -jar
+      - DynamoDBLocal.jar
+      - -sharedDb
+      - -dbPath
+      - ./data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test "$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/)" != "000"
+      timeout: 3s
+      interval: 5s
+      retries: 20
+      start_period: 10s
+    image: amazon/dynamodb-local:2.5.2
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8000
+        published: "8000"
+        protocol: tcp
+    restart: unless-stopped
+    user: "0:0"
+    volumes:
+      - type: volume
+        source: dynamodb-data
+        target: /home/dynamodblocal/data
+        volume: {}
+  localstack:
+    environment:
+      AWS_DEFAULT_REGION: us-east-1
+      DEBUG: "0"
+      LOCALSTACK_HOST: localstack
+      PERSISTENCE: "1"
+      SERVICES: sqs
+      SQS_ENDPOINT_STRATEGY: path
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:4566/_localstack/health >/dev/null
+      timeout: 3s
+      interval: 5s
+      retries: 20
+      start_period: 15s
+    image: localstack/localstack:3.8.1
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 4566
+        published: "4566"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: localstack-data
+        target: /var/lib/localstack
+        volume: {}
+  localstack-init:
+    depends_on:
+      localstack:
+        condition: service_healthy
+        required: true
+    entrypoint:
+      - /bin/sh
+      - /scripts/localstack-init.sh
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_SESSION_TOKEN: local
+      SQS_QUEUE_NAME: solidarytech-donations-local
+    image: localstack/localstack:3.8.1
+    networks:
+      solidarytech-local: null
+    restart: "no"
+    volumes:
+      - type: bind
+        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\scripts\localstack-init.sh
+        target: /scripts/localstack-init.sh
+        read_only: true
+        bind:
+          create_host_path: true
+  ngo-db:
+    environment:
+      POSTGRES_DB: solidarytech_ngo
+      POSTGRES_PASSWORD: local_ngo_password
+      POSTGRES_USER: solidarytech_ngo
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      timeout: 3s
+      interval: 5s
+      retries: 12
+      start_period: 10s
+    image: postgres:16.3-alpine3.20
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "5433"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: ngo-postgres-data
+        target: /var/lib/postgresql/data
+        volume: {}
+      - type: bind
+        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\ngo-service\src\db\init.sql
+        target: /docker-entrypoint-initdb.d/001-init.sql
+        read_only: true
+        bind:
+          create_host_path: true
+  ngo-service:
+    build:
+      context: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\ngo-service
+      dockerfile: Dockerfile
+    depends_on:
+      ngo-db:
+        condition: service_healthy
+        required: true
+    environment:
+      DATABASE_URL: postgresql://solidarytech_ngo:local_ngo_password@ngo-db:5432/solidarytech_ngo?sslmode=disable
+      PORT: "8081"
+    image: solidarytech/ngo-service:local
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8081
+        published: "8081"
+        protocol: tcp
+    restart: unless-stopped
+  volunteer-service:
+    build:
+      context: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\volunteer-service
+      dockerfile: Dockerfile
+    depends_on:
+      dynamodb-init:
+        condition: service_completed_successfully
+        required: true
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+      AWS_DYNAMODB_TABLE: SolidaryTechVolunteers
+      AWS_REGION: us-east-1
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_SESSION_TOKEN: local
+      PORT: "8083"
+    image: solidarytech/volunteer-service:local
+    networks:
+      solidarytech-local: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8083
+        published: "8083"
+        protocol: tcp
+    restart: unless-stopped
+networks:
+  solidarytech-local:
+    name: solidarytech-local-network
+    driver: bridge
+volumes:
+  donation-postgres-data:
+    name: solidarytech-local-donation-postgres-data
+  dynamodb-data:
+    name: solidarytech-local-dynamodb-data
+  localstack-data:
+    name: solidarytech-local-localstack-data
+  ngo-postgres-data:
+    name: solidarytech-local-ngo-postgres-data

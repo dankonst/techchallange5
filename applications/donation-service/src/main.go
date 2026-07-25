@@ -3,11 +3,9 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/aws/aws-sdk-go/aws"
@@ -55,7 +53,14 @@ func main() {
 	queueURL := os.Getenv("AWS_SQS_URL")
 	region := os.Getenv("AWS_REGION")
 	if queueURL != "" && region != "" {
-		sess, _ := session.NewSession(&aws.Config{Region: aws.String(region)})
+		sqsConfig := aws.NewConfig().WithRegion(region)
+		if endpointURL := os.Getenv("AWS_SQS_ENDPOINT_URL"); endpointURL != "" {
+			sqsConfig = sqsConfig.WithEndpoint(endpointURL)
+		}
+		sess, err := session.NewSession(sqsConfig)
+		if err != nil {
+			log.Fatalf("Erro ao configurar sessão SQS: %v", err)
+		}
 		sqsSvc = sqs.New(sess)
 		log.Println("Integração com AWS SQS ativada.")
 	}

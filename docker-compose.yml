@@ -1,1 +1,221 @@
-# O Docker Compose será implementado em uma etapa posterior.
+name: solidarytech-local
+
+services:
+  ngo-db:
+    image: postgres:16.3-alpine3.20
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${NGO_DB_NAME:-solidarytech_ngo}
+      POSTGRES_USER: ${NGO_DB_USER:-solidarytech_ngo}
+      POSTGRES_PASSWORD: ${NGO_DB_PASSWORD:-local_ngo_password}
+    ports:
+      - "127.0.0.1:${NGO_DB_PORT:-5433}:5432"
+    volumes:
+      - ngo-postgres-data:/var/lib/postgresql/data
+      - ./applications/ngo-service/src/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks:
+      - solidarytech-local
+
+  donation-db:
+    image: postgres:16.3-alpine3.20
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DONATION_DB_NAME:-solidarytech_donation}
+      POSTGRES_USER: ${DONATION_DB_USER:-solidarytech_donation}
+      POSTGRES_PASSWORD: ${DONATION_DB_PASSWORD:-local_donation_password}
+    ports:
+      - "127.0.0.1:${DONATION_DB_PORT:-5434}:5432"
+    volumes:
+      - donation-postgres-data:/var/lib/postgresql/data
+      - ./applications/donation-service/src/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks:
+      - solidarytech-local
+
+  dynamodb-local:
+    image: amazon/dynamodb-local:2.5.2
+    restart: unless-stopped
+    user: "0:0"
+    command:
+      - -jar
+      - DynamoDBLocal.jar
+      - -sharedDb
+      - -dbPath
+      - ./data
+    ports:
+      - "127.0.0.1:${DYNAMODB_PORT:-8000}:8000"
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test "$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/)" != "000"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    networks:
+      - solidarytech-local
+
+  localstack:
+    image: localstack/localstack:3.8.1
+    restart: unless-stopped
+    environment:
+      SERVICES: sqs
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      LOCALSTACK_HOST: localstack
+      PERSISTENCE: "1"
+      SQS_ENDPOINT_STRATEGY: path
+      DEBUG: "0"
+    ports:
+      - "127.0.0.1:${LOCALSTACK_PORT:-4566}:4566"
+    volumes:
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:4566/_localstack/health >/dev/null
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+    networks:
+      - solidarytech-local
+
+  localstack-init:
+    image: localstack/localstack:3.8.1
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - /scripts/localstack-init.sh
+    environment:
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-local}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      SQS_QUEUE_NAME: ${SQS_QUEUE_NAME:-solidarytech-donations-local}
+    volumes:
+      - ./scripts/localstack-init.sh:/scripts/localstack-init.sh:ro
+    depends_on:
+      localstack:
+        condition: service_healthy
+    networks:
+      - solidarytech-local
+
+  dynamodb-init:
+    image: solidarytech/volunteer-service:local
+    restart: "no"
+    healthcheck:
+      disable: true
+    command:
+      - python
+      - /scripts/dynamodb-init.py
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-local}
+      AWS_DYNAMODB_TABLE: ${AWS_DYNAMODB_TABLE:-SolidaryTechVolunteers}
+      AWS_DYNAMODB_ENDPOINT_URL: ${AWS_DYNAMODB_ENDPOINT_URL:-http://dynamodb-local:8000}
+    volumes:
+      - ./scripts/dynamodb-init.py:/scripts/dynamodb-init.py:ro
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+    networks:
+      - solidarytech-local
+
+  ngo-service:
+    image: solidarytech/ngo-service:local
+    build:
+      context: ./applications/ngo-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8081"
+      DATABASE_URL: ${NGO_DATABASE_URL:-postgresql://solidarytech_ngo:local_ngo_password@ngo-db:5432/solidarytech_ngo?sslmode=disable}
+    ports:
+      - "127.0.0.1:${NGO_SERVICE_PORT:-8081}:8081"
+    depends_on:
+      ngo-db:
+        condition: service_healthy
+    networks:
+      - solidarytech-local
+
+  donation-service:
+    image: solidarytech/donation-service:local
+    build:
+      context: ./applications/donation-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8082"
+      DATABASE_URL: ${DONATION_DATABASE_URL:-postgresql://solidarytech_donation:local_donation_password@donation-db:5432/solidarytech_donation?sslmode=disable}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-local}
+      AWS_SQS_URL: ${AWS_SQS_URL:-http://localstack:4566/queue/us-east-1/000000000000/solidarytech-donations-local}
+      AWS_SQS_ENDPOINT_URL: ${AWS_SQS_ENDPOINT_URL:-http://localstack:4566}
+    ports:
+      - "127.0.0.1:${DONATION_SERVICE_PORT:-8082}:8082"
+    depends_on:
+      donation-db:
+        condition: service_healthy
+      localstack-init:
+        condition: service_completed_successfully
+    networks:
+      - solidarytech-local
+
+  volunteer-service:
+    image: solidarytech/volunteer-service:local
+    build:
+      context: ./applications/volunteer-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8083"
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-local}
+      AWS_DYNAMODB_TABLE: ${AWS_DYNAMODB_TABLE:-SolidaryTechVolunteers}
+      AWS_DYNAMODB_ENDPOINT_URL: ${AWS_DYNAMODB_ENDPOINT_URL:-http://dynamodb-local:8000}
+    ports:
+      - "127.0.0.1:${VOLUNTEER_SERVICE_PORT:-8083}:8083"
+    depends_on:
+      dynamodb-init:
+        condition: service_completed_successfully
+    networks:
+      - solidarytech-local
+
+networks:
+  solidarytech-local:
+    name: solidarytech-local-network
+    driver: bridge
+
+volumes:
+  ngo-postgres-data:
+    name: solidarytech-local-ngo-postgres-data
+  donation-postgres-data:
+    name: solidarytech-local-donation-postgres-data
+  dynamodb-data:
+    name: solidarytech-local-dynamodb-data
+  localstack-data:
+    name: solidarytech-local-localstack-data

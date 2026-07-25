@@ -2,10 +2,9 @@
 
 ## Visão geral
 
-A SolidaryTech conectará ONGs, doadores e voluntários por meio de três
-microsserviços independentes. Este documento descreve somente a arquitetura
-planejada; nenhum componente de aplicação ou nuvem foi implementado nesta
-etapa.
+A SolidaryTech conecta ONGs, doadores e voluntários por meio de três
+microsserviços independentes. A arquitetura local está implementada em Docker
+Compose; a arquitetura AWS permanece planejada e ainda não foi provisionada.
 
 ## Domínios de aplicação
 
@@ -30,6 +29,28 @@ Prometheus, Grafana e OpenTelemetry formarão a base de observabilidade. O
 testes de resiliência. Velero e Amazon S3 apoiarão backup e recuperação dos
 recursos Kubernetes.
 
+## Arquitetura local validada
+
+Todos os componentes executam em uma rede bridge exclusiva
+`solidarytech-local-network`. Somente portas necessárias são publicadas em
+`127.0.0.1`.
+
+| Aplicação | Dependência local | Inicialização |
+|---|---|---|
+| `ngo-service` | PostgreSQL exclusivo `ngo-db` | Aguarda banco saudável e executa o schema oficial |
+| `donation-service` | PostgreSQL exclusivo `donation-db` e SQS no LocalStack | Aguarda banco saudável e criação idempotente da fila |
+| `volunteer-service` | DynamoDB Local | Aguarda criação idempotente da tabela `SolidaryTechVolunteers` |
+
+Os PostgreSQL usam volumes separados. DynamoDB Local e LocalStack também
+possuem volumes nomeados. `docker compose down` preserva os dados; a remoção de
+volumes exige uma opção explícita. A persistência de ONG, doação e voluntário
+foi confirmada após parada e nova subida do ambiente.
+
+Os serviços Python executam com Gunicorn. O serviço Go usa build multi-stage e
+uma imagem final sem toolchain. As três aplicações executam como UID/GID 10001.
+Endpoints alternativos para SQS e DynamoDB são aplicados somente quando as
+variáveis locais correspondentes existem.
+
 ## Fluxo de entrega planejado
 
 1. O código versionado dispara validações no GitHub Actions.
@@ -41,10 +62,10 @@ recursos Kubernetes.
 
 ## Restrições atuais
 
-- O código-fonte oficial foi importado sem alteração funcional, mas ainda não
-  foi executado ou validado em runtime neste monorepo.
-- Não há dependências instaladas.
-- Não há imagens de contêiner produzidas.
+- O código-fonte recebeu somente adaptações mínimas de compatibilidade local,
+  registradas em `docs/APPLICATION_ANALYSIS.md`.
+- Dependências, imagens, serviços e persistência foram validados localmente.
 - Não há infraestrutura aplicada ou recursos criados em nuvem.
-- Os contratos e riscos identificados por análise estática estão registrados em
-  `docs/APPLICATION_ANALYSIS.md` e ainda dependem de validação na Fase 2.
+- Healthchecks ainda não representam readiness completa das dependências.
+- Observabilidade, segurança avançada e resiliência permanecem para fases
+  posteriores.
