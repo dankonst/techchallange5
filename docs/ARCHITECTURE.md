@@ -41,9 +41,10 @@ recursos Kubernetes.
 
 ## Restrições atuais
 
-- Não há código-fonte importado.
+- O código-fonte oficial foi importado sem alteração funcional, mas ainda não
+  foi executado ou validado em runtime neste monorepo.
 - Não há dependências instaladas.
 - Não há imagens de contêiner produzidas.
 - Não há infraestrutura aplicada ou recursos criados em nuvem.
-- Contratos, tecnologias internas dos serviços e requisitos não funcionais
-  ainda dependem da análise da Fase 1.
+- Os contratos e riscos identificados por análise estática estão registrados em
+  `docs/APPLICATION_ANALYSIS.md` e ainda dependem de validação na Fase 2.

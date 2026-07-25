@@ -11,8 +11,8 @@
 
 ## Aplicações e execução local
 
-- [ ] Três microsserviços importados e analisados.
-- [ ] Requisitos e contratos documentados.
+- [x] Três microsserviços importados e analisados.
+- [x] Requisitos e contratos documentados.
 - [ ] Testes dos serviços executados.
 - [ ] Dockerfiles e Docker Compose implementados e validados.
 

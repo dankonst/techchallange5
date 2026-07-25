@@ -5,11 +5,14 @@ Este repositório será desenvolvido durante o Hackathon da Fase 5 da Pós-Tech
 FIAP, com o objetivo de entregar uma solução funcional, demonstrável,
 documentada e operável em nuvem.
 
-## Microsserviços previstos
+## Microsserviços importados
 
-- `ngo-service`: cadastro e gestão de ONGs parceiras.
-- `donation-service`: processamento de doações.
-- `volunteer-service`: cadastro de voluntários e associação com campanhas.
+- `ngo-service`: cadastro e gestão de ONGs parceiras, em
+  `applications/ngo-service/src/`.
+- `donation-service`: processamento de doações, em
+  `applications/donation-service/src/`.
+- `volunteer-service`: cadastro de voluntários e associação com campanhas, em
+  `applications/volunteer-service/src/`.
 
 > O `donation-service` é o **Hot Path** da plataforma e receberá prioridade nas
 > práticas de confiabilidade, desempenho, observabilidade e recuperação.
@@ -29,27 +32,36 @@ documentada e operável em nuvem.
 
 ## Estado atual
 
-**Estrutura inicial.** Nesta etapa foram criados somente o esqueleto do
-repositório e os documentos básicos de governança. Não há aplicações,
-dependências, infraestrutura provisionada ou recursos em nuvem.
+**Código-base oficial importado e analisado.** Os três microsserviços foram
+copiados sem alteração funcional do repositório oficial, com origem e
+integridade registradas em `docs/SOURCE_IMPORT.md`. Nenhuma dependência foi
+instalada e os serviços ainda não foram executados. Não há infraestrutura
+provisionada ou recursos em nuvem.
 
 ## Requisitos
 
-Os requisitos de runtime, versões de linguagens, ferramentas locais e
-credenciais serão definidos após a importação e análise dos microsserviços.
-Git será necessário para o versionamento. Docker, Terraform, Kubernetes e as
+O código-base declara Python 3.9 ou superior para `ngo-service` e
+`volunteer-service`, e Go 1.21 para `donation-service`. PostgreSQL é uma
+dependência dos serviços de ONGs e doações; DynamoDB atende voluntários e SQS é
+uma integração opcional do fluxo de doações. Os requisitos detalhados e os
+riscos encontrados estão em `docs/APPLICATION_ANALYSIS.md`.
+
+Git é necessário para o versionamento. Docker, Terraform, Kubernetes e as
 demais ferramentas da stack serão exigidos apenas nas fases correspondentes.
 
 Nunca armazene credenciais ou segredos neste repositório.
 
 ## Execução local
 
-**Pendente.** As instruções de execução local serão documentadas depois que os
-microsserviços forem importados, analisados e preparados para execução.
+**Pendente.** A origem informa comandos de referência, mas eles ainda não foram
+validados neste monorepo. As instruções locais serão publicadas somente após a
+execução controlada dos três serviços e de suas dependências na Fase 2.
 
 ## Documentação
 
 - [Plano de execução](docs/EXECUTION_PLAN.md)
+- [Proveniência da importação](docs/SOURCE_IMPORT.md)
+- [Análise técnica das aplicações](docs/APPLICATION_ANALYSIS.md)
 - [Checklist de evidências](docs/EVIDENCE_CHECKLIST.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Decisões iniciais](docs/DECISIONS.md)

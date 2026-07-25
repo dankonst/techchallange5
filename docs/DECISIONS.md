@@ -16,6 +16,7 @@ novas. Qualquer mudança deve atualizar este documento e a arquitetura.
 | D09 | Prometheus, Grafana e OpenTelemetry para observabilidade | Cobre métricas, visualização e instrumentação padronizada de telemetria. | Aceita |
 | D10 | Velero e Amazon S3 para backup do Kubernetes | Permite proteger e restaurar recursos e dados de backup do cluster. | Aceita |
 | D11 | `donation-service` como foco de SRE | O processamento de doações é o Hot Path e tem maior impacto no objetivo da plataforma. | Aceita |
+| D12 | Código oficial em `applications/<serviço>/src` | Mantém a separação `src/tests` do monorepo e preserva o código oficial integralmente; nenhuma alteração funcional foi feita durante a importação. | Aceita |
 
 ## Governança
 
