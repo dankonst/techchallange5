@@ -22,6 +22,17 @@ automaticamente.
 | Load balancer futuro | Exposição HTTP | Horas, capacidade e dados | Não criado nesta fase | Não criado nesta fase | Sim antes da exposição | Compartilhar ALB com regras quando compatível e medir LCUs |
 | APM externo futuro | Traces, métricas e análise | Volume ingerido, retenção e hosts | Não criado nesta fase | Não criado nesta fase | Sim | Aplicar sampling e limites após definir SLOs |
 
+## Operação do ambiente acadêmico
+
+Development mantém somente um NAT Gateway. Ele cobra enquanto existir, assim
+como EKS, nodes e RDS. Após a demonstração, o ambiente deve ser destruído no
+mesmo diretório que contém o state local. Desabilitar NAT antes de implementar
+VPC Endpoints pode impedir nodes privados de baixar imagens ou acessar APIs.
+
+Os dois RDS permanecem separados nesta etapa para evitar mudanças no código.
+Uma otimização futura pode consolidá-los em uma instância PostgreSQL com bancos
+ou schemas isolados logicamente, depois de medir custo, risco e impacto.
+
 ## Tags e governança
 
 `Project`, `Environment`, `CostCenter`, `ManagedBy`, `Owner` e `Workload` são

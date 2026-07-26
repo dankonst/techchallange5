@@ -42,6 +42,11 @@ O Terraform modela VPC, EKS, ECR, RDS, SQS/DLQ, DynamoDB, IAM/IRSA, Secrets
 Manager, CloudWatch, S3/Velero e backend remoto. Bootstrap, development e
 production passaram por `fmt` e `validate` em `docs/evidence/03-terraform/`.
 
+O preflight AWS Academy está preparado com backend local em development,
+endpoint EKS administrativo restrito e alternativas opcionais para roles
+preexistentes. A validação online permanece pendente porque a credencial
+temporária disponível estava inválida.
+
 Não há infraestrutura provisionada, state local ou recursos externos em nuvem.
 
 ## Requisitos
@@ -169,5 +174,6 @@ autorização explícita. Os arquivos `backend.hcl.example` e
 - [Arquitetura AWS planejada](docs/architecture/AWS_INFRASTRUCTURE.md)
 - [Infraestrutura Terraform](infrastructure/terraform/README.md)
 - [Direcionadores de custo](docs/finops/TERRAFORM_COST_DRIVERS.md)
+- [Preflight AWS Academy](docs/aws-academy/AWS_ACADEMY_PREFLIGHT.md)
 - [Decisões iniciais](docs/DECISIONS.md)
 - [Checklist de entrega](docs/DELIVERY_CHECKLIST.md)

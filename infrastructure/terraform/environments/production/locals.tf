@@ -23,6 +23,14 @@ locals {
     }
   }
 
+  enabled_databases = {
+    for name, config in local.databases : name => config
+    if var.enable_rds && (
+      (name == "ngo" && var.enable_ngo_rds) ||
+      (name == "donation" && var.enable_donation_rds)
+    )
+  }
+
   service_names = toset([
     "ngo-service",
     "donation-service",

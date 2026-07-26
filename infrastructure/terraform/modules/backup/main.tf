@@ -3,8 +3,14 @@ data "aws_partition" "current" {}
 data "aws_region" "current" {}
 
 locals {
-  bucket_name   = lower("${var.bucket_name_prefix}-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.name}")
-  oidc_hostpath = replace(var.oidc_provider_url, "https://", "")
+  bucket_name        = lower("${var.bucket_name_prefix}-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.name}")
+  oidc_hostpath      = replace(var.oidc_provider_url, "https://", "")
+  create_velero_role = var.existing_velero_role_arn == null
+  velero_role_arn = (
+    var.existing_velero_role_arn != null
+    ? var.existing_velero_role_arn
+    : aws_iam_role.velero[0].arn
+  )
 }
 
 resource "aws_s3_bucket" "velero" {
@@ -127,6 +133,8 @@ data "aws_iam_policy_document" "velero_assume_role" {
 }
 
 resource "aws_iam_role" "velero" {
+  count = local.create_velero_role ? 1 : 0
+
   name               = "${var.role_name_prefix}-velero"
   assume_role_policy = data.aws_iam_policy_document.velero_assume_role.json
 
@@ -189,7 +197,9 @@ data "aws_iam_policy_document" "velero" {
 }
 
 resource "aws_iam_role_policy" "velero" {
+  count = local.create_velero_role ? 1 : 0
+
   name   = "velero-backup"
-  role   = aws_iam_role.velero.id
+  role   = aws_iam_role.velero[0].id
   policy = data.aws_iam_policy_document.velero.json
 }

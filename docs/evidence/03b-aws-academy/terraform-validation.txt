@@ -1,0 +1,28 @@
+Fase 3B-1 - validação Terraform
+Data: 2026-07-26
+
+Terraform: 1.12.2
+AWS provider: 5.100.0
+TLS provider: 4.3.0
+
+terraform fmt -recursive:
+- exit code 0
+
+terraform fmt -recursive -check:
+- PASS
+
+terraform init -reconfigure em development:
+- PASS
+- backend S3 solicitado: não
+- providers reutilizados do lock/cache
+- tfstate antes: 0
+- tfstate depois: 0
+
+terraform validate:
+- environments/development: PASS
+- environments/production: PASS
+- bootstrap: PASS
+
+terraform plan: não executado
+terraform apply: não executado
+terraform destroy: não executado

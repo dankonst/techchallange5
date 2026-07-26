@@ -34,6 +34,12 @@ novas. Qualquer mudança deve atualizar este documento e a arquitetura.
 | D27 | Backup preparado, não instalado | Terraform cria bucket S3 e role IRSA do Velero, mas a instalação e os testes ficam para a fase de DR. | Aceita |
 | D28 | Backend S3 com lockfile nativo | O bootstrap usa versionamento, criptografia, bloqueio público e locking do S3 do Terraform moderno, sem tabela exclusiva de locks. | Aceita |
 | D29 | Production apenas documental | Defaults são mais resilientes, porém dependem de aprovação financeira/executiva e não serão aplicados nesta fase. | Aceita |
+| D30 | Backend local em development na AWS Academy | Evita dependência de lock S3/bootstrap e preserva capacidade de destroy com credenciais temporárias, exigindo guarda disciplinada do state local. | Aceita |
+| D31 | Endpoint EKS híbrido em development | Endpoint privado e público ficam habilitados; o público exige `admin_cidrs` IPv4 `/32` e rejeita acesso irrestrito. | Aceita |
+| D32 | AL2023 explícito no node group | Kubernetes 1.34 usa `AL2023_x86_64_STANDARD`, compatível com as instâncias T3 x86_64 e sem dependência de Amazon Linux 2. | Aceita |
+| D33 | Reutilização opcional de roles existentes | ARNs preexistentes podem evitar CreateRole bloqueado, mas não são alterados nem selecionados automaticamente e reduzem isolamento. | Aceita |
+| D34 | RDS desligável por domínio | NGO e Donation permanecem separados, porém cada instância pode ser desabilitada se uma quota acadêmica exigir. | Aceita |
+| D35 | Preflight online fail-safe | Token inválido encerra consultas AWS subsequentes; resultados regionais e da LabRole permanecem pendentes em vez de serem presumidos. | Aceita |
 
 ## Governança
 

@@ -3,6 +3,10 @@
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.plan
+terraform.tfvars
+*.auto.tfvars
+*.auto.tfvars.json
 crash.log
 crash.*.log
 override.tf

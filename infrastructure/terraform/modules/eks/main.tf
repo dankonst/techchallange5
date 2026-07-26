@@ -8,6 +8,13 @@ check "node_scaling" {
   }
 }
 
+locals {
+  create_cluster_role = var.cluster_role_arn == null
+  create_node_role    = var.node_role_arn == null
+  cluster_role_arn    = var.cluster_role_arn != null ? var.cluster_role_arn : aws_iam_role.cluster[0].arn
+  node_role_arn       = var.node_role_arn != null ? var.node_role_arn : aws_iam_role.nodes[0].arn
+}
+
 data "aws_iam_policy_document" "eks_assume_role" {
   statement {
     effect  = "Allow"
@@ -21,12 +28,16 @@ data "aws_iam_policy_document" "eks_assume_role" {
 }
 
 resource "aws_iam_role" "cluster" {
+  count = local.create_cluster_role ? 1 : 0
+
   name               = "${var.cluster_name}-cluster"
   assume_role_policy = data.aws_iam_policy_document.eks_assume_role.json
 }
 
 resource "aws_iam_role_policy_attachment" "cluster" {
-  role       = aws_iam_role.cluster.name
+  count = local.create_cluster_role ? 1 : 0
+
+  role       = aws_iam_role.cluster[0].name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
 }
 
@@ -43,18 +54,20 @@ data "aws_iam_policy_document" "nodes_assume_role" {
 }
 
 resource "aws_iam_role" "nodes" {
+  count = local.create_node_role ? 1 : 0
+
   name               = "${var.cluster_name}-nodes"
   assume_role_policy = data.aws_iam_policy_document.nodes_assume_role.json
 }
 
 resource "aws_iam_role_policy_attachment" "nodes" {
-  for_each = toset([
+  for_each = local.create_node_role ? toset([
     "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly",
     "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
     "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
-  ])
+  ]) : toset([])
 
-  role       = aws_iam_role.nodes.name
+  role       = aws_iam_role.nodes[0].name
   policy_arn = each.value
 }
 
@@ -82,7 +95,7 @@ resource "aws_cloudwatch_log_group" "control_plane" {
 
 resource "aws_eks_cluster" "this" {
   name     = var.cluster_name
-  role_arn = aws_iam_role.cluster.arn
+  role_arn = local.cluster_role_arn
   version  = var.kubernetes_version
 
   enabled_cluster_log_types = var.enable_control_plane_logs ? var.cluster_log_types : []
@@ -183,11 +196,12 @@ resource "aws_launch_template" "nodes" {
 resource "aws_eks_node_group" "this" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = "${var.cluster_name}-primary"
-  node_role_arn   = aws_iam_role.nodes.arn
+  node_role_arn   = local.node_role_arn
   subnet_ids      = var.private_subnet_ids
 
   capacity_type  = var.node_capacity_type
   instance_types = var.node_instance_types
+  ami_type       = var.node_ami_type
 
   launch_template {
     id      = aws_launch_template.nodes.id

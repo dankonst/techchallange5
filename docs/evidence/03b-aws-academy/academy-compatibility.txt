@@ -1,0 +1,45 @@
+Fase 3B-1 - compatibilidade AWS Academy
+
+Terraform:
+- development active S3 backend blocks: 0
+- production active S3 backend blocks: 1
+- development init -reconfigure pediu bucket S3: não
+- tfstate criado pelo init/validate: não
+
+EKS development:
+- Kubernetes: 1.34
+- endpoint private: true
+- endpoint public: true
+- allowlist: variável admin_cidrs
+- regra: somente CIDRs IPv4 /32
+- 0.0.0.0/0: rejeitado
+- AMI: AL2023_x86_64_STANDARD
+- instance default: t3.medium
+- min/desired/max: 2/2/3
+- Spot: false
+
+EKS production:
+- endpoint private: true
+- endpoint public: false
+- AMI: AL2023_x86_64_STANDARD
+- roles preexistentes: desabilitadas por padrão
+
+RDS development:
+- instâncias separadas: NGO e Donation
+- classe: db.t4g.micro
+- engine configurado: PostgreSQL 16.3
+- storage: 20 GiB
+- toggles: enable_ngo_rds e enable_donation_rds
+
+Networking development:
+- enable_nat_gateway: true
+- nat_gateway_per_az: false
+- NAT máximo padrão: 1
+- output nat_gateway_enabled: presente
+
+Validação account-specific pendente:
+- EKS 1.34 em us-east-1
+- ofertas t3.medium/t3.large
+- db.t4g.micro com PostgreSQL 16.3
+- quotas
+- trust/policies da LabRole

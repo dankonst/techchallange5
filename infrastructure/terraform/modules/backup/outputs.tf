@@ -10,5 +10,5 @@ output "bucket_arn" {
 
 output "velero_role_arn" {
   description = "ARN da role IRSA futura do Velero."
-  value       = aws_iam_role.velero.arn
+  value       = local.velero_role_arn
 }

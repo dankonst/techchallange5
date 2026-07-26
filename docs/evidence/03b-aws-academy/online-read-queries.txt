@@ -1,0 +1,21 @@
+Fase 3B-1 - consultas AWS de leitura
+
+Executadas:
+- aws --version: PASS
+- aws configure list: PASS, saída sensível redigida
+- aws sts get-caller-identity: FAIL, InvalidClientTokenId
+
+Não executadas após o fail-safe:
+- aws iam get-role --role-name LabRole
+- aws iam list-attached-role-policies --role-name LabRole
+- aws iam list-role-policies --role-name LabRole
+- aws eks describe-addon-versions --kubernetes-version 1.34
+- aws ec2 describe-availability-zones --region us-east-1
+- aws ec2 describe-instance-type-offerings para t3.medium e t3.large
+- consultas RDS de engine versions/orderable options
+- consultas de service quotas
+
+AccessDenied: nenhum
+Motivo da interrupção: token inválido, não falta de autorização confirmada
+
+Nenhum comando AWS mutável foi executado.

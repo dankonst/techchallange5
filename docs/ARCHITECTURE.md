@@ -45,6 +45,14 @@ Providers são limitados a intervalos compatíveis e seus lockfiles estão
 versionados. As validações não configuraram backend remoto, não carregaram
 credenciais e não criaram recursos AWS.
 
+Para a AWS Academy, development usa backend local e deve preservar o state no
+mesmo diretório até o destroy. O EKS usa `AL2023_x86_64_STANDARD`, endpoint
+privado e endpoint público limitado a CIDRs administrativos `/32`. Production
+continua com endpoint público desligado e backend remoto apenas documentado.
+
+Roles dedicadas permanecem o padrão. Development aceita ARNs preexistentes
+somente como exceção acadêmica, após validação de trust, policies e PassRole.
+
 ## Arquitetura local validada
 
 Todos os componentes executam em uma rede bridge exclusiva

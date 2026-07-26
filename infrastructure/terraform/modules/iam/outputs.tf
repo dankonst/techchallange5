@@ -1,23 +1,23 @@
 output "donation_role_arn" {
   description = "Role IRSA do donation-service."
-  value       = aws_iam_role.workload["donation"].arn
+  value       = local.workload_role_arns["donation"]
 }
 
 output "ngo_role_arn" {
   description = "Role IRSA do ngo-service."
-  value       = aws_iam_role.workload["ngo"].arn
+  value       = local.workload_role_arns["ngo"]
 }
 
 output "volunteer_role_arn" {
   description = "Role IRSA do volunteer-service."
-  value       = aws_iam_role.workload["volunteer"].arn
+  value       = local.workload_role_arns["volunteer"]
 }
 
 output "service_account_role_arns" {
   description = "Mapa usado para anotar service accounts Kubernetes futuras."
   value = {
-    donation-service  = aws_iam_role.workload["donation"].arn
-    ngo-service       = aws_iam_role.workload["ngo"].arn
-    volunteer-service = aws_iam_role.workload["volunteer"].arn
+    donation-service  = local.workload_role_arns["donation"]
+    ngo-service       = local.workload_role_arns["ngo"]
+    volunteer-service = local.workload_role_arns["volunteer"]
   }
 }

@@ -1,0 +1,20 @@
+Fase 3B-1 - repository preflight
+Data: 2026-07-26
+
+Branch: main
+Commit inicial: 91624fd0803742b2b77d5eda85b6c6caee930f6a
+Git status inicial: limpo
+
+.env versionado: 0
+credenciais de alta confiança: 0
+tfstate: 0
+planos Terraform: 0
+terraform.tfvars real: 0
+repositórios Git aninhados: 0
+
+terraform.tfvars: ignorado
+*.auto.tfvars: ignorado
+*.auto.tfvars.json: ignorado
+*.tfplan: ignorado
+*.plan: ignorado
+.terraform/: ignorado

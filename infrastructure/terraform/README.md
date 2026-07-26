@@ -27,26 +27,49 @@ Cada módulo possui interface pequena, outputs próprios e documentação. Tags
 FinOps são aplicadas por `default_tags` nos providers dos ambientes, sem
 replicar o mesmo mapa nos módulos.
 
-## Validação sem conta AWS
+## AWS Academy e backend
+
+Durante o Hackathon, development usa estado local para evitar bloqueios de
+lock S3 e permitir um futuro destroy mesmo quando o bootstrap não puder ser
+aplicado. O bloco S3 foi removido somente da configuração ativa de
+development. Bootstrap, `backend.hcl.example` e o backend remoto recomendado
+para production continuam preservados.
+
+O state local nunca deve ser versionado. O mesmo diretório e os mesmos arquivos
+de state precisam ser preservados até o destroy autorizado e concluído.
+
+`terraform.tfvars`, `*.auto.tfvars`, `.terraform/`, states e planos são
+ignorados. O arquivo real de development deve conter somente valores não
+secretos, como o CIDR administrativo; credenciais AWS nunca pertencem a
+tfvars.
+
+## Validação sem provisionamento
 
 Com autorização para baixar providers, execute separadamente:
 
 ```text
 terraform -chdir=bootstrap init -backend=false
 terraform -chdir=bootstrap validate
-terraform -chdir=environments/development init -backend=false
+terraform -chdir=environments/development init -reconfigure
 terraform -chdir=environments/development validate
-terraform -chdir=environments/production init -backend=false
 terraform -chdir=environments/production validate
 terraform fmt -recursive -check
 ```
 
-`terraform init -backend=false` baixa providers e módulos locais, mas não
-consulta credenciais nem cria recursos. Os lockfiles resultantes devem ser
-versionados; `.terraform/`, states e planos permanecem ignorados.
+O init de development seleciona o backend local implícito e não solicita
+bucket. Bootstrap e production podem ser validados com os providers já
+baixados, sem inicializar backend remoto.
+
+Em ambientes acadêmicos, ARNs de roles preexistentes podem ser informados para
+EKS, nodes, workloads e Velero. Essa opção não altera a role existente e só
+deve ser usada após validar trust policies, permissions e `iam:PassRole`.
+Production mantém roles dedicadas por padrão.
 
 Não execute `plan` contra uma conta real, `apply`, `destroy`,
 `aws eks update-kubeconfig`, `kubectl` ou Helm nesta fase.
+
+Consulte `docs/aws-academy/AWS_ACADEMY_PREFLIGHT.md` antes de renovar
+credenciais ou iniciar o primeiro plan.
 
 ## Recursos que não aceitam tags
 

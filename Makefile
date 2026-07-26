@@ -12,7 +12,7 @@ help:
 	@echo "  smoke    Executa os smoke tests locais"
 	@echo "  lint     Executa compileall e go vet"
 	@echo "  validate Valida Compose e whitespace do diff"
-	@echo "  terraform-init     Baixa providers sem configurar backend remoto"
+	@echo "  terraform-init     Inicializa development com backend local"
 	@echo "  terraform-fmt      Verifica a formatação Terraform"
 	@echo "  terraform-validate Valida bootstrap, development e production"
 	@echo "  clean    Para o ambiente sem remover volumes ou imagens"
@@ -59,9 +59,7 @@ validate:
 	@git diff --check
 
 terraform-init:
-	@terraform -chdir=infrastructure/terraform/bootstrap init -backend=false
-	@terraform -chdir=infrastructure/terraform/environments/development init -backend=false
-	@terraform -chdir=infrastructure/terraform/environments/production init -backend=false
+	@terraform -chdir=infrastructure/terraform/environments/development init -reconfigure
 
 terraform-fmt:
 	@terraform fmt -recursive -check infrastructure/terraform

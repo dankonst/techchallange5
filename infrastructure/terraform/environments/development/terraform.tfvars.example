@@ -6,6 +6,8 @@ enable_nat_gateway = true
 nat_gateway_per_az = false
 enable_eks         = true
 enable_rds         = true
+enable_ngo_rds     = true
+enable_donation_rds = true
 enable_backup      = true
 enable_observability = true
 
@@ -13,10 +15,20 @@ use_spot                  = false
 enable_control_plane_logs = false
 enable_deletion_protection = false
 
-# Permanece privado. Para acesso público, habilite a variável e substitua a
-# allowlist por um CIDR corporativo autorizado; 0.0.0.0/0 não é aceito.
-cluster_endpoint_public_access       = false
-cluster_endpoint_public_access_cidrs = ["127.0.0.1/32"]
+# Exemplo reservado para documentação. No terraform.tfvars local, substitua
+# pelo IP público administrativo real em /32. Nunca use 0.0.0.0/0.
+cluster_endpoint_public_access = true
+admin_cidrs                   = ["203.0.113.10/32"]
+
+node_instance_types = ["t3.medium"]
+node_ami_type       = "AL2023_x86_64_STANDARD"
 
 # Informe ARNs corporativos aprovados somente fora do repositório.
 cluster_admin_principal_arns = []
+
+# Exceção opcional da AWS Academy. Mantenha null/vazio até validar trust
+# policies e permissões da LabRole.
+existing_eks_cluster_role_arn = null
+existing_eks_node_role_arn    = null
+existing_workload_role_arns   = {}
+existing_velero_role_arn      = null

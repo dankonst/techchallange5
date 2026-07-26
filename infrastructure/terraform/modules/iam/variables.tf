@@ -58,3 +58,17 @@ variable "ngo_secret_arns" {
   type        = set(string)
   default     = []
 }
+
+variable "existing_role_arns" {
+  description = "Roles preexistentes por workload; quando informadas, o módulo não as altera."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition = alltrue([
+      for key in keys(var.existing_role_arns) :
+      contains(["donation", "ngo", "volunteer"], key)
+    ])
+    error_message = "As chaves permitidas são donation, ngo e volunteer."
+  }
+}

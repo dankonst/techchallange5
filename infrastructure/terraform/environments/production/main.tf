@@ -5,10 +5,33 @@ check "eks_endpoint_access" {
   }
 }
 
+check "eks_public_endpoint_admin_cidrs" {
+  assert {
+    condition = (
+      !var.enable_eks ||
+      !var.cluster_endpoint_public_access ||
+      length(var.admin_cidrs) > 0
+    )
+    error_message = "O endpoint público do EKS exige pelo menos um CIDR administrativo /32."
+  }
+}
+
 check "backup_requires_eks" {
   assert {
     condition     = !var.enable_backup || var.enable_eks
     error_message = "Backup com IRSA requer enable_eks = true."
+  }
+}
+
+check "production_requires_dedicated_roles" {
+  assert {
+    condition = (
+      var.existing_eks_cluster_role_arn == null &&
+      var.existing_eks_node_role_arn == null &&
+      length(var.existing_workload_role_arns) == 0 &&
+      var.existing_velero_role_arn == null
+    )
+    error_message = "Production exige roles dedicadas; reutilização acadêmica é exclusiva de development."
   }
 }
 
@@ -79,7 +102,9 @@ module "eks" {
 
   endpoint_private_access = var.cluster_endpoint_private_access
   endpoint_public_access  = var.cluster_endpoint_public_access
-  public_access_cidrs     = var.cluster_endpoint_public_access_cidrs
+  public_access_cidrs     = var.admin_cidrs
+  cluster_role_arn        = var.existing_eks_cluster_role_arn
+  node_role_arn           = var.existing_eks_node_role_arn
 
   enable_control_plane_logs    = var.enable_control_plane_logs
   cluster_log_types            = var.cluster_log_types
@@ -88,6 +113,7 @@ module "eks" {
 
   node_capacity_type  = var.use_spot ? "SPOT" : "ON_DEMAND"
   node_instance_types = var.node_instance_types
+  node_ami_type       = var.node_ami_type
   node_min_size       = var.node_min_size
   node_desired_size   = var.node_desired_size
   node_max_size       = var.node_max_size
@@ -95,7 +121,7 @@ module "eks" {
 }
 
 module "rds" {
-  count  = var.enable_rds ? 1 : 0
+  count  = length(local.enabled_databases) > 0 ? 1 : 0
   source = "../../modules/rds"
 
   name_prefix = local.name_prefix
@@ -105,7 +131,7 @@ module "rds" {
     module.eks[0].workload_security_group_id,
   ]) : toset([])
 
-  databases                    = local.databases
+  databases                    = local.enabled_databases
   engine_version               = var.postgres_engine_version
   instance_class               = var.rds_instance_class
   allocated_storage            = var.rds_allocated_storage
@@ -121,16 +147,17 @@ module "iam" {
   count  = var.enable_eks ? 1 : 0
   source = "../../modules/iam"
 
-  name_prefix       = "${local.name_prefix}-workload"
-  oidc_provider_arn = module.eks[0].oidc_provider_arn
-  oidc_provider_url = module.eks[0].oidc_provider_url
+  name_prefix        = "${local.name_prefix}-workload"
+  oidc_provider_arn  = module.eks[0].oidc_provider_arn
+  oidc_provider_url  = module.eks[0].oidc_provider_url
+  existing_role_arns = var.existing_workload_role_arns
 
   sqs_queue_arn      = module.sqs.queue_arn
   dynamodb_table_arn = module.dynamodb.table_arn
-  donation_secret_arns = var.enable_rds ? toset([
+  donation_secret_arns = contains(keys(local.enabled_databases), "donation") ? toset([
     module.rds[0].secret_arns["donation"],
   ]) : toset([])
-  ngo_secret_arns = var.enable_rds ? toset([
+  ngo_secret_arns = contains(keys(local.enabled_databases), "ngo") ? toset([
     module.rds[0].secret_arns["ngo"],
   ]) : toset([])
 }
@@ -139,10 +166,11 @@ module "backup" {
   count  = var.enable_backup && var.enable_eks ? 1 : 0
   source = "../../modules/backup"
 
-  bucket_name_prefix = "${local.name_prefix}-velero"
-  role_name_prefix   = local.name_prefix
-  oidc_provider_arn  = module.eks[0].oidc_provider_arn
-  oidc_provider_url  = module.eks[0].oidc_provider_url
+  bucket_name_prefix       = "${local.name_prefix}-velero"
+  role_name_prefix         = local.name_prefix
+  oidc_provider_arn        = module.eks[0].oidc_provider_arn
+  oidc_provider_url        = module.eks[0].oidc_provider_url
+  existing_velero_role_arn = var.existing_velero_role_arn
 
   noncurrent_version_expiration_days = var.backup_noncurrent_expiration_days
 }

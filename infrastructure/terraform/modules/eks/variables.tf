@@ -38,12 +38,29 @@ variable "endpoint_public_access" {
 variable "public_access_cidrs" {
   description = "CIDRs autorizados quando o endpoint público estiver habilitado."
   type        = list(string)
-  default     = ["127.0.0.1/32"]
+  default     = []
 
   validation {
-    condition     = length(var.public_access_cidrs) > 0 && !contains(var.public_access_cidrs, "0.0.0.0/0")
-    error_message = "Informe uma allowlist explícita; 0.0.0.0/0 não é aceito."
+    condition = (
+      !contains(var.public_access_cidrs, "0.0.0.0/0") &&
+      alltrue([for cidr in var.public_access_cidrs : can(cidrnetmask(cidr))])
+    )
+    error_message = "Use somente CIDRs válidos; 0.0.0.0/0 não é aceito."
   }
+}
+
+variable "cluster_role_arn" {
+  description = "ARN opcional de role EKS preexistente; null cria uma role dedicada."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "node_role_arn" {
+  description = "ARN opcional de role EC2 preexistente; null cria uma role dedicada."
+  type        = string
+  default     = null
+  nullable    = true
 }
 
 variable "enable_control_plane_logs" {
@@ -73,6 +90,17 @@ variable "cluster_admin_principal_arns" {
 variable "node_instance_types" {
   description = "Tipos de instância permitidos no node group."
   type        = list(string)
+}
+
+variable "node_ami_type" {
+  description = "Tipo explícito da AMI gerenciada pelo EKS."
+  type        = string
+  default     = "AL2023_x86_64_STANDARD"
+
+  validation {
+    condition     = var.node_ami_type == "AL2023_x86_64_STANDARD"
+    error_message = "O MVP x86_64 exige AL2023_x86_64_STANDARD."
+  }
 }
 
 variable "node_capacity_type" {

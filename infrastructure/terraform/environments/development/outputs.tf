@@ -23,6 +23,11 @@ output "nat_gateway_public_ip" {
   value       = module.networking.nat_gateway_public_ip
 }
 
+output "nat_gateway_enabled" {
+  description = "Indica se o NAT Gateway está habilitado."
+  value       = module.networking.nat_gateway_enabled
+}
+
 output "ecr_repository_urls" {
   description = "URLs dos três repositórios ECR compartilhados."
   value = var.manage_ecr_repositories ? module.ecr[0].repository_urls : {
@@ -65,6 +70,21 @@ output "eks_oidc_provider_url" {
 output "eks_node_group_name" {
   description = "Nome do node group gerenciado."
   value       = try(module.eks[0].node_group_name, null)
+}
+
+output "eks_node_ami_type" {
+  description = "AMI gerenciada usada pelo node group."
+  value       = try(module.eks[0].node_ami_type, null)
+}
+
+output "eks_cluster_role_arn" {
+  description = "Role usada pelo control plane EKS."
+  value       = try(module.eks[0].cluster_role_arn, null)
+}
+
+output "eks_node_role_arn" {
+  description = "Role usada pelo node group."
+  value       = try(module.eks[0].node_role_arn, null)
 }
 
 output "kubeconfig_commands" {

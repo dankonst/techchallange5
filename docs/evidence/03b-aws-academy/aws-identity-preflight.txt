@@ -1,0 +1,27 @@
+Fase 3B-1 - identidade AWS sanitizada
+Data: 2026-07-26
+
+AWS CLI: 2.32.34
+Região configurada: us-east-1
+Profile explícito: não configurado
+Access key em variável de ambiente: ausente
+Secret key em variável de ambiente: ausente
+Session token em variável de ambiente: ausente
+Expiração em variável de ambiente: indisponível
+
+aws configure list:
+- executado com sucesso
+- valores de access key e secret key não exibidos
+- região encontrada em configuração local
+
+aws sts get-caller-identity:
+- status: falhou
+- erro resumido: InvalidClientTokenId
+- Account ID: não validado
+- ARN: não validado
+- tipo de principal: não validado
+
+Conclusão:
+A credencial padrão disponível está ausente, inválida ou expirada. Nenhuma
+tentativa de configuração/renovação foi feita. Novas credenciais temporárias
+da AWS Academy são necessárias para o preflight online.

@@ -46,3 +46,10 @@ variable "force_destroy" {
   type        = bool
   default     = false
 }
+
+variable "existing_velero_role_arn" {
+  description = "Role preexistente do Velero; quando informada, o módulo não a altera."
+  type        = string
+  default     = null
+  nullable    = true
+}

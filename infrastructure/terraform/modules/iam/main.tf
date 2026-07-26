@@ -14,10 +14,14 @@ locals {
       service         = "volunteer-service"
     }
   }
+  managed_workload_roles = {
+    for key, config in local.workload_roles :
+    key => config if !contains(keys(var.existing_role_arns), key)
+  }
 }
 
 data "aws_iam_policy_document" "workload_assume_role" {
-  for_each = local.workload_roles
+  for_each = local.managed_workload_roles
 
   statement {
     effect  = "Allow"
@@ -43,7 +47,7 @@ data "aws_iam_policy_document" "workload_assume_role" {
 }
 
 resource "aws_iam_role" "workload" {
-  for_each = local.workload_roles
+  for_each = local.managed_workload_roles
 
   name               = "${var.name_prefix}-${each.key}"
   assume_role_policy = data.aws_iam_policy_document.workload_assume_role[each.key].json
@@ -51,6 +55,13 @@ resource "aws_iam_role" "workload" {
   tags = {
     Service = each.value.service
   }
+}
+
+locals {
+  workload_role_arns = merge(
+    var.existing_role_arns,
+    { for key, role in aws_iam_role.workload : key => role.arn },
+  )
 }
 
 data "aws_iam_policy_document" "donation" {
@@ -74,8 +85,10 @@ data "aws_iam_policy_document" "donation" {
 }
 
 resource "aws_iam_role_policy" "donation" {
+  for_each = contains(keys(local.managed_workload_roles), "donation") ? toset(["donation"]) : toset([])
+
   name   = "donation-runtime"
-  role   = aws_iam_role.workload["donation"].id
+  role   = aws_iam_role.workload[each.key].id
   policy = data.aws_iam_policy_document.donation.json
 }
 
@@ -93,8 +106,10 @@ data "aws_iam_policy_document" "volunteer" {
 }
 
 resource "aws_iam_role_policy" "volunteer" {
+  for_each = contains(keys(local.managed_workload_roles), "volunteer") ? toset(["volunteer"]) : toset([])
+
   name   = "volunteer-runtime"
-  role   = aws_iam_role.workload["volunteer"].id
+  role   = aws_iam_role.workload[each.key].id
   policy = data.aws_iam_policy_document.volunteer.json
 }
 
@@ -108,9 +123,12 @@ data "aws_iam_policy_document" "ngo" {
 }
 
 resource "aws_iam_role_policy" "ngo" {
-  count = length(var.ngo_secret_arns) > 0 ? 1 : 0
+  for_each = (
+    contains(keys(local.managed_workload_roles), "ngo") &&
+    length(var.ngo_secret_arns) > 0
+  ) ? toset(["ngo"]) : toset([])
 
   name   = "ngo-runtime"
-  role   = aws_iam_role.workload["ngo"].id
+  role   = aws_iam_role.workload[each.key].id
   policy = data.aws_iam_policy_document.ngo.json
 }

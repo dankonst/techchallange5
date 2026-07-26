@@ -105,10 +105,45 @@ variable "cluster_endpoint_public_access" {
   default     = false
 }
 
-variable "cluster_endpoint_public_access_cidrs" {
-  description = "Allowlist do endpoint público; substitua antes de habilitá-lo."
+variable "admin_cidrs" {
+  description = "CIDRs IPv4 /32 autorizados caso o endpoint público seja habilitado."
   type        = list(string)
-  default     = ["127.0.0.1/32"]
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for cidr in var.admin_cidrs :
+      can(cidrnetmask(cidr)) && can(regex("/32$", cidr)) && cidr != "0.0.0.0/0"
+    ])
+    error_message = "admin_cidrs aceita somente CIDRs IPv4 válidos no formato x.x.x.x/32."
+  }
+}
+
+variable "existing_eks_cluster_role_arn" {
+  description = "Mantido para interface comum; production deve deixar null e criar role dedicada."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "existing_eks_node_role_arn" {
+  description = "Mantido para interface comum; production deve deixar null e criar role dedicada."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "existing_workload_role_arns" {
+  description = "Mantido para interface comum; production deve usar o mapa vazio."
+  type        = map(string)
+  default     = {}
+}
+
+variable "existing_velero_role_arn" {
+  description = "Mantido para interface comum; production deve deixar null."
+  type        = string
+  default     = null
+  nullable    = true
 }
 
 variable "enable_control_plane_logs" {
@@ -141,6 +176,12 @@ variable "node_instance_types" {
   default     = ["t3.large"]
 }
 
+variable "node_ami_type" {
+  description = "AMI gerenciada explícita do node group x86_64."
+  type        = string
+  default     = "AL2023_x86_64_STANDARD"
+}
+
 variable "node_min_size" {
   description = "Quantidade mínima de nodes."
   type        = number
@@ -167,6 +208,18 @@ variable "node_disk_size" {
 
 variable "enable_rds" {
   description = "Habilita os dois bancos RDS PostgreSQL."
+  type        = bool
+  default     = true
+}
+
+variable "enable_ngo_rds" {
+  description = "Habilita individualmente o RDS do ngo-service."
+  type        = bool
+  default     = true
+}
+
+variable "enable_donation_rds" {
+  description = "Habilita individualmente o RDS do donation-service."
   type        = bool
   default     = true
 }
