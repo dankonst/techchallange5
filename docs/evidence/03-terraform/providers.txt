@@ -1,0 +1,31 @@
+Fase 3A - inspeção de providers
+
+Seleções dos lockfiles:
+- bootstrap: registry.terraform.io/hashicorp/aws 5.100.0
+- development: hashicorp/aws 5.100.0, hashicorp/tls 4.3.0
+- production: hashicorp/aws 5.100.0, hashicorp/tls 4.3.0
+
+Restrições declaradas:
+- Terraform >= 1.10.0, < 2.0.0
+- hashicorp/aws >= 5.80.0, < 6.0.0
+- hashicorp/tls >= 4.0.0, < 5.0.0
+
+terraform providers foi executado com sucesso em:
+- bootstrap
+- modules/backup
+- modules/dynamodb
+- modules/ecr
+- modules/eks
+- modules/iam
+- modules/networking
+- modules/observability
+- modules/rds
+- modules/sqs
+
+Todos os módulos requerem AWS. Somente EKS também requer TLS.
+
+Limitação intencional:
+terraform providers no root de development/production solicitou inicialização
+do backend S3. O backend não foi inicializado porque isso exigiria configuração
+e possível acesso à conta AWS. A inspeção foi concluída pelos módulos, pelas
+restrições dos roots e pelos lockfiles, sem contornar o controle de segurança.

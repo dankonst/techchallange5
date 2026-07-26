@@ -1,0 +1,21 @@
+Fase 3A - versões das ferramentas
+Data: 2026-07-26
+
+Terraform: 1.12.2 windows_amd64
+Git: 2.50.1.windows.1
+Docker: 28.2.2
+Docker Compose: 2.37.1-desktop.1
+PowerShell: 5.1.26100.8875
+
+Providers selecionados:
+- hashicorp/aws: 5.100.0
+- hashicorp/tls: 4.3.0
+
+Ferramentas opcionais:
+- TFLint: não instalado; não executado
+- Trivy: não instalado; não executado
+- Infracost: não instalado; não executado
+
+Aviso do Terraform:
+- A instalação local 1.12.2 informou existir uma versão mais recente.
+- A configuração exige >= 1.10.0 e < 2.0.0; 1.12.2 atende ao intervalo.

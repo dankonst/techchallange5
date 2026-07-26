@@ -24,6 +24,16 @@ novas. Qualquer mudança deve atualizar este documento e a arquitetura.
 | D17 | Correções mínimas de dependências | Pin de Werkzeug 2.2.3, remoção do módulo pgx inválido, geração de `go.sum` e remoção de imports Go não usados foram necessários para builds reproduzíveis. | Aceita |
 | D18 | Endpoints AWS locais opcionais | Variáveis opcionais permitem LocalStack/DynamoDB Local; sem elas, os SDKs continuam usando endpoints padrão da AWS. | Aceita |
 | D19 | Aplicações como usuário não root | As três imagens executam como `solidary`, UID/GID 10001, reduzindo privilégios no runtime. | Aceita |
+| D20 | Ambientes Terraform com módulos próprios | Development e production usam os mesmos nove módulos pequenos e a mesma interface, mantendo defaults específicos no root de cada ambiente. | Aceita |
+| D21 | Tags FinOps via `default_tags` | As seis tags obrigatórias são aplicadas globalmente pelo provider e complementadas apenas por tags específicas de descoberta/nome. | Aceita |
+| D22 | Saída privada configurável | Development usa um NAT Gateway por padrão; production usa um por AZ. Desabilitar NAT exige endpoints ou outra saída antes de executar EKS. | Aceita |
+| D23 | ECR compartilhado entre ambientes | Os três nomes exigidos são únicos na conta e pertencem ao state de development, evitando ownership duplicado. | Aceita |
+| D24 | EKS privado com OIDC/IRSA | Endpoint privado é padrão, secrets usam KMS, acesso administrativo é explícito e workloads não recebem access keys. | Aceita |
+| D25 | RDS com Secrets Manager gerenciado | Cada domínio possui instância privada; o RDS gera a senha e expõe somente o ARN do secret. | Aceita |
+| D26 | DynamoDB sem GSI especulativo | O contrato atual exige somente `volunteer_id`; a busca por ONG permanece Scan até existir evidência para outro índice. | Aceita |
+| D27 | Backup preparado, não instalado | Terraform cria bucket S3 e role IRSA do Velero, mas a instalação e os testes ficam para a fase de DR. | Aceita |
+| D28 | Backend S3 com lockfile nativo | O bootstrap usa versionamento, criptografia, bloqueio público e locking do S3 do Terraform moderno, sem tabela exclusiva de locks. | Aceita |
+| D29 | Production apenas documental | Defaults são mais resilientes, porém dependem de aprovação financeira/executiva e não serão aplicados nesta fase. | Aceita |
 
 ## Governança
 

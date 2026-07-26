@@ -1,0 +1,53 @@
+infrastructure/terraform/
+|-- README.md
+|-- bootstrap/
+|   |-- .terraform.lock.hcl
+|   |-- README.md
+|   |-- main.tf
+|   |-- outputs.tf
+|   |-- terraform.tfvars.example
+|   |-- variables.tf
+|   `-- versions.tf
+|-- environments/
+|   |-- development/
+|   |   |-- .terraform.lock.hcl
+|   |   |-- README.md
+|   |   |-- backend.hcl.example
+|   |   |-- locals.tf
+|   |   |-- main.tf
+|   |   |-- outputs.tf
+|   |   |-- providers.tf
+|   |   |-- terraform.tfvars.example
+|   |   |-- variables.tf
+|   |   `-- versions.tf
+|   `-- production/
+|       |-- .terraform.lock.hcl
+|       |-- README.md
+|       |-- backend.hcl.example
+|       |-- locals.tf
+|       |-- main.tf
+|       |-- outputs.tf
+|       |-- providers.tf
+|       |-- terraform.tfvars.example
+|       |-- variables.tf
+|       `-- versions.tf
+`-- modules/
+    |-- backup/
+    |-- dynamodb/
+    |-- ecr/
+    |-- eks/
+    |-- iam/
+    |-- networking/
+    |-- observability/
+    |-- rds/
+    `-- sqs/
+
+Cada módulo contém:
+- main.tf
+- variables.tf
+- outputs.tf
+- versions.tf
+- README.md
+
+Total de arquivos .tf fora de .terraform/: 52
+Interfaces development/production: 45 variáveis idênticas

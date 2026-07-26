@@ -1,0 +1,16 @@
+TFLint
+- Status: NOT EXECUTED
+- Motivo: ferramenta não instalada
+- Ação: não instalada automaticamente, conforme regras da fase
+
+Trivy config
+- Status: NOT EXECUTED
+- Motivo: ferramenta não instalada
+- Ação: não instalada automaticamente, conforme regras da fase
+
+Infracost
+- Status: NOT EXECUTED
+- Motivo: ferramenta não instalada
+- Ação: não instalada automaticamente, conforme regras da fase
+
+Nenhum dado ou secret foi enviado a serviço externo.

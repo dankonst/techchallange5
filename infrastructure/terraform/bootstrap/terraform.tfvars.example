@@ -1,0 +1,7 @@
+aws_region = "us-east-1"
+
+# Substitua por um nome globalmente único, sem nomes, e-mails ou outros dados
+# pessoais. Este valor é apenas um placeholder válido.
+state_bucket_name = "solidarytech-terraform-state-change-me"
+
+environment = "development"

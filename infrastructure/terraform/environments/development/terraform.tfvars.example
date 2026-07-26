@@ -1,0 +1,22 @@
+# Valores não sensíveis para a demonstração.
+aws_region         = "us-east-1"
+availability_zones = ["us-east-1a", "us-east-1b"]
+
+enable_nat_gateway = true
+nat_gateway_per_az = false
+enable_eks         = true
+enable_rds         = true
+enable_backup      = true
+enable_observability = true
+
+use_spot                  = false
+enable_control_plane_logs = false
+enable_deletion_protection = false
+
+# Permanece privado. Para acesso público, habilite a variável e substitua a
+# allowlist por um CIDR corporativo autorizado; 0.0.0.0/0 não é aceito.
+cluster_endpoint_public_access       = false
+cluster_endpoint_public_access_cidrs = ["127.0.0.1/32"]
+
+# Informe ARNs corporativos aprovados somente fora do repositório.
+cluster_admin_principal_arns = []

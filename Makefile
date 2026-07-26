@@ -1,4 +1,4 @@
-.PHONY: help setup start stop build test smoke lint validate clean
+.PHONY: help setup start stop build test smoke lint validate terraform-init terraform-fmt terraform-validate clean
 
 COMPOSE := docker compose
 
@@ -12,6 +12,9 @@ help:
 	@echo "  smoke    Executa os smoke tests locais"
 	@echo "  lint     Executa compileall e go vet"
 	@echo "  validate Valida Compose e whitespace do diff"
+	@echo "  terraform-init     Baixa providers sem configurar backend remoto"
+	@echo "  terraform-fmt      Verifica a formatação Terraform"
+	@echo "  terraform-validate Valida bootstrap, development e production"
 	@echo "  clean    Para o ambiente sem remover volumes ou imagens"
 
 setup:
@@ -54,6 +57,19 @@ lint:
 validate:
 	@$(COMPOSE) config --quiet
 	@git diff --check
+
+terraform-init:
+	@terraform -chdir=infrastructure/terraform/bootstrap init -backend=false
+	@terraform -chdir=infrastructure/terraform/environments/development init -backend=false
+	@terraform -chdir=infrastructure/terraform/environments/production init -backend=false
+
+terraform-fmt:
+	@terraform fmt -recursive -check infrastructure/terraform
+
+terraform-validate: terraform-fmt
+	@terraform -chdir=infrastructure/terraform/bootstrap validate
+	@terraform -chdir=infrastructure/terraform/environments/development validate
+	@terraform -chdir=infrastructure/terraform/environments/production validate
 
 clean:
 	@$(COMPOSE) down

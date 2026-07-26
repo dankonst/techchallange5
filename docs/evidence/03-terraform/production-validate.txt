@@ -1,0 +1,8 @@
+Comando:
+terraform -chdir=infrastructure/terraform/environments/production validate -no-color
+
+Resultado:
+Success! The configuration is valid.
+
+Status: PASS
+Exit code: 0

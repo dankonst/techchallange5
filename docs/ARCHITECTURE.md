@@ -4,7 +4,8 @@
 
 A SolidaryTech conecta ONGs, doadores e voluntários por meio de três
 microsserviços independentes. A arquitetura local está implementada em Docker
-Compose; a arquitetura AWS permanece planejada e ainda não foi provisionada.
+Compose; a arquitetura AWS está modelada e validada estaticamente em Terraform,
+mas ainda não foi provisionada.
 
 ## Domínios de aplicação
 
@@ -28,6 +29,21 @@ Prometheus, Grafana e OpenTelemetry formarão a base de observabilidade. O
 `donation-service` receberá prioridade em SLIs, SLOs, Golden Metrics, alertas e
 testes de resiliência. Velero e Amazon S3 apoiarão backup e recuperação dos
 recursos Kubernetes.
+
+O desenho detalhado, incluindo diagrama Mermaid, rede, segurança, dados, IAM,
+backup, tags e diferenças entre ambientes está em
+`docs/architecture/AWS_INFRASTRUCTURE.md`.
+
+## Infraestrutura Terraform validada
+
+Nove módulos próprios compõem os ambientes development e production:
+networking, EKS, ECR, RDS, SQS, DynamoDB, IAM, observability e backup. O
+bootstrap S3 permanece separado. Development usa defaults econômicos;
+production possui defaults mais resilientes e permanece apenas documental.
+
+Providers são limitados a intervalos compatíveis e seus lockfiles estão
+versionados. As validações não configuraram backend remoto, não carregaram
+credenciais e não criaram recursos AWS.
 
 ## Arquitetura local validada
 
@@ -65,7 +81,8 @@ variáveis locais correspondentes existem.
 - O código-fonte recebeu somente adaptações mínimas de compatibilidade local,
   registradas em `docs/APPLICATION_ANALYSIS.md`.
 - Dependências, imagens, serviços e persistência foram validados localmente.
-- Não há infraestrutura aplicada ou recursos criados em nuvem.
+- O código Terraform foi formatado e validado; não houve `plan` real, `apply`,
+  bootstrap ou recurso criado em nuvem.
 - Healthchecks ainda não representam readiness completa das dependências.
 - Observabilidade, segurança avançada e resiliência permanecem para fases
   posteriores.

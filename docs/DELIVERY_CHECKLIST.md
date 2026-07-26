@@ -18,7 +18,7 @@
 
 ## Plataforma e entrega
 
-- [ ] Infraestrutura Terraform formatada, validada e revisada.
+- [x] Infraestrutura Terraform criada, formatada e validada estaticamente.
 - [ ] Autorização obtida antes de qualquer `terraform apply`.
 - [ ] Workloads Kubernetes validados no Amazon EKS.
 - [ ] Pipeline GitHub Actions com testes, lint, build e Trivy validado.

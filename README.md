@@ -32,13 +32,17 @@ documentada e operável em nuvem.
 
 ## Estado atual
 
-**Ambiente local conteinerizado e validado.** Os três microsserviços possuem
+**Ambiente local conteinerizado e código AWS validado estaticamente.** Os três microsserviços possuem
 imagens próprias, executam como usuário não root e são orquestrados com dois
 PostgreSQL independentes, DynamoDB Local e LocalStack para SQS. Builds,
 healthchecks, smoke tests, publicação SQS e persistência após reinicialização
 foram comprovados em `docs/evidence/02-docker/`.
 
-Não há infraestrutura provisionada ou recursos externos em nuvem.
+O Terraform modela VPC, EKS, ECR, RDS, SQS/DLQ, DynamoDB, IAM/IRSA, Secrets
+Manager, CloudWatch, S3/Velero e backend remoto. Bootstrap, development e
+production passaram por `fmt` e `validate` em `docs/evidence/03-terraform/`.
+
+Não há infraestrutura provisionada, state local ou recursos externos em nuvem.
 
 ## Requisitos
 
@@ -47,11 +51,13 @@ Para a execução local são necessários:
 - Git;
 - Docker Engine com daemon Linux ativo;
 - Docker Compose v2;
+- Terraform 1.10 ou superior para validar a infraestrutura;
 - PowerShell 5.1 ou superior para os scripts principais, ou shell compatível
   para inicialização e parada.
 
 O ambiente foi validado com Git 2.50.1, Docker 28.2.2, Docker Compose 2.37.1 e
-PowerShell 5.1. Python e Go no host não são necessários, pois dependências,
+PowerShell 5.1. O Terraform foi validado com 1.12.2, provider AWS 5.100.0 e TLS
+4.3.0. Python e Go no host não são necessários, pois dependências,
 testes e builds são executados nos containers.
 
 Nunca armazene credenciais ou segredos neste repositório.
@@ -136,6 +142,23 @@ removidas e nenhum `prune` é executado.
 - **Dados locais inconsistentes:** faça o reset explícito de volumes e inicie
   novamente. Essa operação apaga os dados locais.
 
+## Terraform sem provisionamento
+
+O código e os comandos permitidos nesta fase estão em
+`infrastructure/terraform/README.md`. Para repetir a validação após baixar os
+providers:
+
+```powershell
+terraform fmt -recursive -check infrastructure/terraform
+terraform -chdir=infrastructure/terraform/bootstrap validate
+terraform -chdir=infrastructure/terraform/environments/development validate
+terraform -chdir=infrastructure/terraform/environments/production validate
+```
+
+Não execute `plan` contra conta real, `apply`, `destroy` ou o bootstrap sem
+autorização explícita. Os arquivos `backend.hcl.example` e
+`terraform.tfvars.example` não contêm credenciais.
+
 ## Documentação
 
 - [Plano de execução](docs/EXECUTION_PLAN.md)
@@ -143,5 +166,8 @@ removidas e nenhum `prune` é executado.
 - [Análise técnica das aplicações](docs/APPLICATION_ANALYSIS.md)
 - [Checklist de evidências](docs/EVIDENCE_CHECKLIST.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
+- [Arquitetura AWS planejada](docs/architecture/AWS_INFRASTRUCTURE.md)
+- [Infraestrutura Terraform](infrastructure/terraform/README.md)
+- [Direcionadores de custo](docs/finops/TERRAFORM_COST_DRIVERS.md)
 - [Decisões iniciais](docs/DECISIONS.md)
 - [Checklist de entrega](docs/DELIVERY_CHECKLIST.md)

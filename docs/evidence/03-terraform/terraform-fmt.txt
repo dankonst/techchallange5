@@ -1,0 +1,8 @@
+Comando:
+terraform fmt -recursive -check infrastructure/terraform
+
+Resultado: PASS
+Exit code: 0
+
+O formatador também foi executado sem -check durante a implementação para
+normalizar os arquivos antes da validação final.

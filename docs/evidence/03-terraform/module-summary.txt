@@ -1,0 +1,30 @@
+Fase 3A - resumo dos módulos
+
+Módulo          Blocos AWS  Data sources  Responsabilidade
+bootstrap       7           1             Bucket S3 de state, versionamento, criptografia e bloqueio público
+backup          9           6             Bucket Velero, lifecycle, policy e role IRSA
+dynamodb        1           0             Tabela Volunteers PAY_PER_REQUEST
+ecr             2           0             Três ECR, scan, imutabilidade e lifecycle
+eks             15          3             Cluster, KMS, logs, OIDC, node group, IAM e Access API
+iam             4           4             Roles IRSA e policies específicas dos três serviços
+networking      12          0             VPC, sub-redes, IGW, rotas e NAT configurável
+observability   1           0             Log groups dos microsserviços
+rds             5           0             Dois PostgreSQL, subnet group e security group privado
+sqs             4           1             Fila, DLQ, redrive e políticas TLS
+
+Total: 60 blocos de recursos AWS nos módulos/bootstrap, 15 data sources nesses
+componentes e 2 consultas ECR de root condicionais (17 data sources no total).
+Cada ambiente compõe 9 módulos.
+
+Recursos planejados:
+- VPC, Internet Gateway, sub-redes públicas/privadas e route tables
+- NAT único em development ou por AZ em production
+- três repositórios ECR compartilhados
+- EKS, KMS, CloudWatch control plane log group, node group e OIDC
+- RDS PostgreSQL NGO e Donation com secrets gerenciados
+- SQS Donations e DLQ
+- DynamoDB Volunteers
+- roles IRSA específicas
+- log groups CloudWatch
+- S3 e role IRSA do Velero
+- bucket S3 de backend Terraform

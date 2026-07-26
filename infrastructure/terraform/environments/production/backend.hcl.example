@@ -1,0 +1,6 @@
+# Substitua os placeholders somente após executar o bootstrap com autorização.
+bucket       = "CHANGE-ME-TERRAFORM-STATE-BUCKET"
+key          = "solidarytech/production/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

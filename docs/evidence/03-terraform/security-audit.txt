@@ -1,0 +1,29 @@
+Fase 3A - auditoria de segurança estática
+
+Resultado geral: PASS
+
+- Credenciais de alta confiança encontradas: 0
+- Arquivos .env rastreados: 0
+- Arquivos tfstate encontrados: 0
+- Arquivos de plano encontrados: 0
+- Repositórios Git aninhados: 0
+- Lockfiles Terraform: 3
+- RDS publicly_accessible: false
+- Ingress PostgreSQL: somente security group dos workloads EKS
+- Endpoint público EKS: false por padrão
+- CIDR 0.0.0.0/0 no endpoint EKS: rejeitado por validação
+- Senhas RDS no código: 0
+- Senhas RDS: gerenciadas pelo RDS no Secrets Manager
+- Access keys para Pods: 0
+- Identidade de workload: OIDC/IRSA por service account
+- S3 público: bloqueado
+- SQS e S3 sem TLS: negados por resource policy
+- Criptografia: EKS secrets, EBS, ECR, RDS, DynamoDB, SQS e S3
+
+Tags obrigatórias confirmadas nos dois providers:
+- Project
+- Environment
+- CostCenter
+- ManagedBy
+- Owner
+- Workload
