@@ -20,7 +20,7 @@ Cloud Architecture<br>
 
 | Integrante | RM | GitHub |
 |---|---|---|
-| Daniel Freire | Não informado nos artefatos do projeto | [@dankonst](https://github.com/dankonst) |
+| Daniel Freire | 367194 | [@dankonst](https://github.com/dankonst) |
 
 
 ## 3. Resumo executivo
