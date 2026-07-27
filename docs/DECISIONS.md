@@ -1,7 +1,7 @@
 # Decisões arquiteturais iniciais
 
-Estas decisões orientam o MVP e devem ser revistas quando surgirem evidências
-novas. Qualquer mudança deve atualizar este documento e a arquitetura.
+Registramos as decisões que orientaram o MVP. Vamos revisá-las sempre que
+surgirem novas evidências e atualizar este documento junto com a arquitetura.
 
 | ID | Decisão | Justificativa inicial | Status |
 |---|---|---|---|
@@ -43,9 +43,16 @@ novas. Qualquer mudança deve atualizar este documento e a arquitetura.
 | D36 | PostgreSQL 16.9 no RDS de development | PostgreSQL 16.3 não é oferecido em `us-east-1`; 16.9 é a menor versão 16.x retornada e foi confirmada com `db.t4g.micro`. A imagem Docker local 16.3 permanece independente. | Aceita |
 | D37 | Roles dedicadas no primeiro plano autenticado | A trust da LabRole aceita EKS e EC2, mas policies customizadas e permissões do executor não são legíveis. Reutilização permanece hipótese até um bloqueio real e análise específica. | Aceita |
 | D38 | Chaves estáticas em `for_each` com valores pós-apply | Regras RDS usam um mapa com chave estática e Security Group EKS como valor, permitindo planejar dependências ainda desconhecidas sem `-target`. | Aceita |
+| D39 | Contingência local por indisponibilidade do AWS Academy | Após mais de uma hora em `account is still in cleanup`, o prazo exige interromper dependências de nuvem sem alterar o Terraform ou alegar provisionamento. | Aceita |
+| D40 | kind como Kubernetes de contingência | Docker Desktop não expunha Kubernetes e kind foi o primeiro ambiente disponível após a ordem de detecção definida. O cluster dedicado evita o contexto EKS anterior. | Aceita |
+| D41 | Overlay local e deploy final pelo ArgoCD | Kustomize separa valores locais fictícios e dependências emuladas; o ArgoCD permanece responsável pelos Deployments dos microsserviços. | Aceita |
+| D42 | Métricas Prometheus mínimas no Hot Path | Instrumentar requisições, status, duração, erros, doações e falhas PostgreSQL/SQS fornece sinais objetivos para SLOs no prazo do MVP. | Aceita |
+| D43 | Tracing adiado sem evidência simulada | ArgoCD, smoke tests, Prometheus, Grafana e relatório têm prioridade. A configuração do Collector fica preservada, mas trace só será declarado após implantação e teste reais. | Aceita |
+| D44 | DR ativo-passivo documental | `us-east-1` é primária e um root/state isolado poderá reutilizar os módulos em região secundária configurável. Replicação e failover permanecem lacunas explícitas. | Aceita |
+| D45 | CI de contingência sem ECR | O workflow testa, valida, constrói e executa Trivy nas imagens locais, sem login ou publicação em registry AWS. | Aceita |
 
 ## Governança
 
-Antes de alterar uma decisão aceita, registre a motivação, as alternativas, o
-impacto no prazo e as evidências que sustentam a mudança. Provisionamentos
-continuam sujeitos a revisão e autorização explícita.
+Antes de alterarmos uma decisão aceita, registraremos a motivação, as
+alternativas, o impacto no prazo e as evidências que sustentam a mudança.
+Qualquer provisionamento continua sujeito a revisão e autorização explícita.

@@ -1,0 +1,42 @@
+Recorded: 2026-07-27T18:33:24-03:00
+
+$ kubectl -n argocd get pods,services
+NAME                                                   READY   STATUS    RESTARTS   AGE
+pod/argocd-application-controller-0                    1/1     Running   0          119m
+pod/argocd-applicationset-controller-bc84c94bc-pfqss   1/1     Running   0          119m
+pod/argocd-dex-server-598547cb8-bzk2h                  1/1     Running   0          119m
+pod/argocd-notifications-controller-5f59d79f8c-6sp86   1/1     Running   0          119m
+pod/argocd-redis-8b5b5b56d-559rq                       1/1     Running   0          119m
+pod/argocd-repo-server-ff5578b69-wxt2c                 1/1     Running   0          119m
+pod/argocd-server-5f898b9cbc-vfc8w                     1/1     Running   0          119m
+
+NAME                                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE
+service/argocd-applicationset-controller          ClusterIP   10.96.44.10     <none>        7000/TCP,8080/TCP            119m
+service/argocd-dex-server                         ClusterIP   10.96.130.200   <none>        5556/TCP,5557/TCP,5558/TCP   119m
+service/argocd-metrics                            ClusterIP   10.96.28.55     <none>        8082/TCP                     119m
+service/argocd-notifications-controller-metrics   ClusterIP   10.96.136.46    <none>        9001/TCP                     119m
+service/argocd-redis                              ClusterIP   10.96.135.7     <none>        6379/TCP                     119m
+service/argocd-repo-server                        ClusterIP   10.96.204.31    <none>        8081/TCP,8084/TCP            119m
+service/argocd-server                             ClusterIP   10.96.173.128   <none>        80/TCP,443/TCP               119m
+service/argocd-server-metrics                     ClusterIP   10.96.69.97     <none>        8083/TCP                     119m
+
+$ kubectl -n solidarytech get pods,services
+NAME                                     READY   STATUS      RESTARTS   AGE
+pod/donation-postgres-0                  1/1     Running     0          78s
+pod/donation-service-545cc9794b-j7k56    1/1     Running     0          69s
+pod/dynamodb-init-h658s                  0/1     Completed   0          95m
+pod/dynamodb-local-787995495-f9nkd       1/1     Running     0          111m
+pod/localstack-6bfcf785b-qcb8z           1/1     Running     0          96m
+pod/localstack-init-2zz4c                0/1     Completed   0          95m
+pod/ngo-postgres-0                       1/1     Running     0          78s
+pod/ngo-service-7946699fdd-6m9kw         1/1     Running     0          69s
+pod/volunteer-service-5d597d6f4d-8hbd2   1/1     Running     0          69s
+
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/donation-postgres   ClusterIP   None            <none>        5432/TCP   111m
+service/donation-service    ClusterIP   10.96.250.194   <none>        8082/TCP   95m
+service/dynamodb-local      ClusterIP   10.96.80.4      <none>        8000/TCP   111m
+service/localstack          ClusterIP   10.96.56.37     <none>        4566/TCP   111m
+service/ngo-postgres        ClusterIP   None            <none>        5432/TCP   111m
+service/ngo-service         ClusterIP   10.96.52.188    <none>        8081/TCP   95m
+service/volunteer-service   ClusterIP   10.96.241.223   <none>        8083/TCP   95m

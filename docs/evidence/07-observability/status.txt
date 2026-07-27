@@ -1,0 +1,21 @@
+Recorded: 2026-07-27T18:17:52-03:00
+
+$ helm list -n monitoring
+NAME      	NAMESPACE 	REVISION	UPDATED                              	STATUS  	CHART                       	APP VERSION
+monitoring	monitoring	1       	2026-07-27 16:38:21.5031613 -0300 -03	deployed	kube-prometheus-stack-86.0.0	v0.91.0
+
+$ kubectl -n monitoring get pods
+NAME                                                   READY   STATUS    RESTARTS      AGE
+monitoring-grafana-6b874d96d5-hz6d5                    3/3     Running   0             99m
+monitoring-kube-prometheus-operator-5d78b4f9cb-ld9bw   1/1     Running   0             99m
+monitoring-kube-state-metrics-5cb7b74d5-lcscq          1/1     Running   5             99m
+monitoring-prometheus-node-exporter-96ssr              1/1     Running   0             99m
+prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running   1 (25m ago)   99m
+
+$ kubectl -n solidarytech get servicemonitor donation-service
+NAME               AGE
+donation-service   78m
+
+$ Grafana API health and dashboard search (credentials intentionally omitted)
+database=ok version=13.0.1+security-01
+dashboard=SolidaryTech - Donation SRE uid=solidarytech-donation-sre url=/d/solidarytech-donation-sre/solidarytech-donation-sre

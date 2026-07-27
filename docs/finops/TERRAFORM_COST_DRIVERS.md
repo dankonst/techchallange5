@@ -1,9 +1,8 @@
 # Direcionadores de custo da infraestrutura Terraform
 
-Este documento identifica direcionadores, sem estimar valores monetários.
-Preços dependem de região, período, volume, contratos e data da implantação.
-Infracost não estava instalado durante a Fase 3A e não foi instalado
-automaticamente.
+Identificamos os direcionadores sem estimar valores monetários. Os preços
+dependem de região, período, volume, contratos e data da implantação. Não
+utilizamos Infracost nesta fase.
 
 | Recurso | Motivo | Principal direcionador de custo | Development | Production | Pode desligar? | Recomendação |
 |---|---|---|---|---|---|---|
@@ -24,10 +23,11 @@ automaticamente.
 
 ## Operação do ambiente acadêmico
 
-Development mantém somente um NAT Gateway. Ele cobra enquanto existir, assim
-como EKS, nodes e RDS. Após a demonstração, o ambiente deve ser destruído no
-mesmo diretório que contém o state local. Desabilitar NAT antes de implementar
-VPC Endpoints pode impedir nodes privados de baixar imagens ou acessar APIs.
+Planejamos development com somente um NAT Gateway. Quando provisionado, ele
+gera cobrança enquanto existir, assim como EKS, nodes e RDS. O ambiente deverá
+ser removido a partir do mesmo state local depois da demonstração autorizada.
+Desabilitar NAT antes de implementar VPC Endpoints pode impedir os nodes
+privados de baixar imagens ou acessar APIs.
 
 Os dois RDS permanecem separados nesta etapa para evitar mudanças no código.
 Uma otimização futura pode consolidá-los em uma instância PostgreSQL com bancos
@@ -49,7 +49,7 @@ zero para alterar e zero para destruir. Os custos recorrentes mais relevantes
 continuam sendo um EKS control plane, dois nodes On-Demand `t3.medium`, um NAT
 Gateway e dois RDS Single-AZ `db.t4g.micro`.
 
-Antes de um apply autorizado, confirmar:
+Antes de um apply autorizado, precisamos confirmar:
 
 - tempo suficiente na sessão acadêmica para EKS, RDS e posterior destroy;
 - permissões `iam:CreateRole` e `iam:PassRole`;

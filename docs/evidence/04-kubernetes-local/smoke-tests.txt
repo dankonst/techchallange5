@@ -1,0 +1,19 @@
+Recorded: 2026-07-27T18:32:41-03:00
+Method: HTTP smoke test executed inside the local Kubernetes cluster.
+No AWS endpoint or AWS command was used.
+
+$ kubectl exec deployment/volunteer-service -- python - < scripts/smoke-local.py
+PASS NGO health: HTTP 200
+PASS Donation health: HTTP 200
+PASS Volunteer health: HTTP 200
+PASS NGO criação: HTTP 201
+PASS NGO consulta: HTTP 200
+PASS NGO persistência: id=3
+PASS Donation criação: HTTP 201
+PASS Donation consulta: HTTP 200
+PASS Donation persistência: id=1
+PASS publicação SQS: evento da doação recebido na fila local
+PASS Volunteer criação: HTTP 201
+PASS Volunteer consulta: HTTP 200
+PASS Volunteer persistência: id=a5a4690f-7818-4410-83ac-3ab82c56f754
+RESULTADO: smoke test local concluído com sucesso

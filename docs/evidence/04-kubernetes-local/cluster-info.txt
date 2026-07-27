@@ -1,0 +1,13 @@
+Recorded: 2026-07-27T18:33:24-03:00
+Kubeconfig: dedicated local kubeconfig
+Context: kind-solidarytech-local
+
+$ kubectl cluster-info
+Kubernetes control plane is running at https://127.0.0.1:55102
+CoreDNS is running at https://127.0.0.1:55102/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+
+$ kubectl get nodes -o wide
+NAME                               STATUS   ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                      CONTAINER-RUNTIME
+solidarytech-local-control-plane   Ready    control-plane   132m   v1.35.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.2.0

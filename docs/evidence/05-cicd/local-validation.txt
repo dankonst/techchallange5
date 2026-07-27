@@ -1,0 +1,34 @@
+Local CI validation
+Date: 2026-07-27
+
+Workflow:
+- file: .github/workflows/ci-local.yml
+- actionlint 1.7.7: exit 0
+- triggers: push, pull_request, workflow_dispatch
+- AWS/ECR login or publish steps: none
+
+Applications:
+- Python compileall ngo-service: exit 0
+- Python compileall volunteer-service: exit 0
+- Python py_compile scripts/smoke-local.py: exit 0
+- Go test ./...: exit 0 (no test files)
+- Go vet ./...: exit 0
+
+Manifests and dashboard:
+- kubectl kustomize gitops/overlays/local: exit 0
+- rendered output contains Deployments: yes
+- Grafana dashboard JSON parse: exit 0
+
+Terraform (read-only validation):
+- terraform fmt -recursive -check infrastructure/terraform: exit 0
+- bootstrap validate: success
+- development validate: success
+- production validate: success
+- terraform apply/destroy: not executed
+
+Security:
+- Trivy filesystem/image steps are defined and pinned to the safe commit
+  57a97c7e7821a5776cebc9bb87c984fa69cba8f1.
+- Trivy was not executed locally in this validation.
+- Remote GitHub Actions execution was not observed in this validation and
+  remains pending as delivery evidence.

@@ -1,0 +1,27 @@
+Recorded: 2026-07-27T18:33:24-03:00
+
+Prometheus active target:
+
+health job              instance         lastError
+------ ---              --------         ---------
+up     donation-service 10.244.0.32:8082
+
+
+
+Prometheus instant queries:
+query=solidarytech_donation_service_http_requests_total resultType=vector series=3
+{"metric":{"__name__":"solidarytech_donation_service_http_requests_total","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","method":"GET","namespace":"solidarytech","path":"/health","pod":"donation-service-545cc9794b-j7k56","service":"donation-service","status":"200"},"value":[1785188007.318,"18"]}
+{"metric":{"__name__":"solidarytech_donation_service_http_requests_total","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","method":"GET","namespace":"solidarytech","path":"/donations","pod":"donation-service-545cc9794b-j7k56","service":"donation-service","status":"200"},"value":[1785188007.318,"1"]}
+{"metric":{"__name__":"solidarytech_donation_service_http_requests_total","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","method":"POST","namespace":"solidarytech","path":"/donations","pod":"donation-service-545cc9794b-j7k56","service":"donation-service","status":"201"},"value":[1785188007.318,"1"]}
+query=solidarytech_donation_service_donations_processed_total resultType=vector series=1
+{"metric":{"__name__":"solidarytech_donation_service_donations_processed_total","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","namespace":"solidarytech","pod":"donation-service-545cc9794b-j7k56","service":"donation-service","status":"APPROVED"},"value":[1785188007.535,"1"]}
+query=solidarytech_donation_service_http_request_duration_seconds_count resultType=vector series=3
+{"metric":{"__name__":"solidarytech_donation_service_http_request_duration_seconds_count","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","method":"GET","namespace":"solidarytech","path":"/health","pod":"donation-service-545cc9794b-j7k56","service":"donation-service"},"value":[1785188007.544,"18"]}
+{"metric":{"__name__":"solidarytech_donation_service_http_request_duration_seconds_count","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","method":"GET","namespace":"solidarytech","path":"/donations","pod":"donation-service-545cc9794b-j7k56","service":"donation-service"},"value":[1785188007.544,"1"]}
+{"metric":{"__name__":"solidarytech_donation_service_http_request_duration_seconds_count","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","method":"POST","namespace":"solidarytech","path":"/donations","pod":"donation-service-545cc9794b-j7k56","service":"donation-service"},"value":[1785188007.544,"1"]}
+query=solidarytech_donation_service_application_errors_total resultType=vector series=0
+query=solidarytech_donation_service_postgres_failures_total resultType=vector series=0
+query=solidarytech_donation_service_sqs_failures_total resultType=vector series=1
+{"metric":{"__name__":"solidarytech_donation_service_sqs_failures_total","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","namespace":"solidarytech","pod":"donation-service-545cc9794b-j7k56","service":"donation-service"},"value":[1785188007.577,"0"]}
+query=up{namespace="solidarytech",service="donation-service"} resultType=vector series=1
+{"metric":{"__name__":"up","container":"donation-service","endpoint":"http","instance":"10.244.0.32:8082","job":"donation-service","namespace":"solidarytech","pod":"donation-service-545cc9794b-j7k56","service":"donation-service"},"value":[1785188007.601,"1"]}

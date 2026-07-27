@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: donation-service
+  namespace: solidarytech
+  labels:
+    app.kubernetes.io/name: donation-service
+spec:
+  selector:
+    app.kubernetes.io/name: donation-service
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+      protocol: TCP

@@ -1,19 +1,23 @@
 # Checklist de evidências
 
-As evidências devem ser registradas durante a execução, com nomes descritivos,
-data quando relevante e contexto suficiente para serem auditáveis. Todos os
-itens começam pendentes.
+| ID | Requisito | Evidência | Estado |
+|---|---|---|---|
+| E00 | Bloqueio AWS Academy | `docs/incidents/AWS_ACADEMY_BLOCKER.md` e `docs/evidence/00-aws-academy-blocker/aws-cleanup-blocker.png` | Comprovado pela captura real |
+| E01 | Aplicações funcionais | Smoke atual em `docs/evidence/04-kubernetes-local/smoke-tests.txt` e histórico Docker | Comprovado localmente |
+| E02 | Contêineres | `docs/evidence/02-docker/` | Comprovado localmente |
+| E03 | Infraestrutura como código | `docs/evidence/03-terraform/`, `03b-aws-academy/` e `03c-terraform-plan/` | Código/plan comprovados; nada provisionado |
+| E04 | Kubernetes | `docs/evidence/04-kubernetes-local/` | Comprovado no kind; EKS não validado |
+| E05 | CI/CD e DevSecOps | `.github/workflows/ci-local.yml` e `docs/evidence/05-cicd/local-validation.txt` | Validações locais concluídas; Trivy/execução GitHub pendentes |
+| E06 | GitOps | `docs/evidence/06-argocd-local/` | ArgoCD local Synced/Healthy |
+| E07 | Observabilidade | `docs/evidence/07-observability/` e dashboard JSON | Prometheus/Grafana comprovados; tracing pendente |
+| E08 | SRE | `docs/evidence/08-sre/` e `docs/sre/SRE.md` | SLOs e consultas comprovados em janela local |
+| E09 | FinOps | `docs/finops/FINOPS.md` e `TERRAFORM_COST_DRIVERS.md` | Análise documental; sem fatura AWS |
+| E10 | ITSM/AIOps | `docs/itsm/INCIDENT_LIFECYCLE.md` | Fluxo documentado; automação AIOps não demonstrada |
+| E11 | Disaster Recovery | `docs/disaster-recovery/PCN.md` e `WARM_STANDBY.md` | Estratégia documentada; failover não testado |
+| E12 | Relatório, vídeo e validação final | `docs/FINAL_REPORT.md`, `docs/FINAL_REPORT.pdf`, `docs/video/ROTEIRO.md` e `docs/evidence/12-final-validation/summary.txt` | Relatório/PDF/roteiro prontos; validação local concluída; vídeo pendente |
 
-| ID | Requisito | Implementação planejada | Evidência necessária | Caminho da evidência | Status |
-|---|---|---|---|---|---|
-| E01 | Microsserviços funcionais | Importar, analisar, testar e documentar os três serviços. | Execução e testes dos serviços, incluindo o fluxo de doação. | `docs/evidence/01-applications/` | Pendente |
-| E02 | Conteinerização e execução local | Criar Dockerfiles e composição local após a análise das aplicações. | Builds, healthchecks, smoke, usuários não root, SQS e persistência comprovados. | `docs/evidence/02-docker/` | Concluído |
-| E03 | Infraestrutura como código | Modelar recursos AWS e preparar compatibilidade com AWS Academy. | Preflight autenticado e primeiro plano de development revisado: 70 add, 0 change, 0 destroy; nenhum apply. | `docs/evidence/03-terraform/`, `docs/evidence/03b-aws-academy/` e `docs/evidence/03c-terraform-plan/` | Fase 3B-2 concluída; não implantada |
-| E04 | Kubernetes no EKS | Definir workloads, configurações, políticas e exposição dos serviços. | Recursos saudáveis, rollout e fluxo funcional no cluster. | `docs/evidence/04-kubernetes/` | Pendente |
-| E05 | CI/CD e DevSecOps | Automatizar testes, lint, build, scan Trivy e publicação no ECR. | Execuções bem-sucedidas e resultados das verificações. | `docs/evidence/05-cicd/` | Pendente |
-| E06 | GitOps | Gerenciar o deploy final por aplicações ArgoCD. | Sincronização, saúde e histórico das aplicações. | `docs/evidence/06-argocd/` | Pendente |
-| E07 | Observabilidade e APM | Instrumentar Prometheus, Grafana, OpenTelemetry e APM. | Métricas, dashboards, alertas e traces correlacionados. | `docs/evidence/07-observability/` | Pendente |
-| E08 | SRE do Hot Path | Definir Golden Metrics, SLIs, SLOs e resposta para o `donation-service`. | Consultas, objetivos, alertas e teste de comportamento. | `docs/evidence/08-sre/` | Pendente |
-| E09 | FinOps | Estimar e acompanhar custos, limites e oportunidades de otimização. | Relatório de custos e decisões justificadas. | `docs/evidence/09-finops/` | Pendente |
-| E10 | ITSM e AIOps | Correlacionar sinais operacionais e estruturar o fluxo de incidentes. | Cenário reproduzível de detecção, registro e resposta. | `docs/evidence/10-aiops/` | Pendente |
-| E11 | Backup e Disaster Recovery | Configurar Velero/S3 e procedimentos de recuperação. | Backup, restauração, RTO/RPO observado e resultado do teste. | `docs/evidence/11-disaster-recovery/` | Pendente |
+## Critério de honestidade
+
+Os registros textuais de comandos comprovam somente o ambiente local e o
+instante indicado. O plan comprova a intenção do Terraform, não recursos na
+AWS. Mantemos como pendente qualquer item sem evidência observável.

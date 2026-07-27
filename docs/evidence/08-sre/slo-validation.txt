@@ -1,0 +1,15 @@
+Recorded: 2026-07-27T18:33:43-03:00
+Declared availability SLO: 99%
+Declared latency SLO: P95 below 0.5 seconds
+Window below is a 5-minute local demonstration window, not a production compliance period.
+
+availability_5m=1
+promql=sum(rate(solidarytech_donation_service_http_requests_total{path!="/metrics",status!~"5.."}[5m])) / clamp_min(sum(rate(solidarytech_donation_service_http_requests_total{path!="/metrics"}[5m])), 1e-9)
+latency_p95_seconds_5m=0.004749999999999999
+promql=histogram_quantile(0.95, sum by (le) (rate(solidarytech_donation_service_http_request_duration_seconds_bucket{path!="/metrics"}[5m])))
+error_budget_consumed_percent_5m=0
+promql=clamp_min((1 - (sum(rate(solidarytech_donation_service_http_requests_total{path!="/metrics",status!~"5.."}[5m])) / clamp_min(sum(rate(solidarytech_donation_service_http_requests_total{path!="/metrics"}[5m])), 1e-9))) / (1 - 0.99) * 100, 0)
+
+$ kubectl -n monitoring get prometheusrule donation-service-slo
+NAME                   AGE
+donation-service-slo   94m

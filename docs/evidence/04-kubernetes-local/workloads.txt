@@ -1,0 +1,71 @@
+Recorded: 2026-07-27T18:33:24-03:00
+
+$ kubectl get pods -A
+NAMESPACE            NAME                                                       READY   STATUS      RESTARTS      AGE
+argocd               argocd-application-controller-0                            1/1     Running     0             119m
+argocd               argocd-applicationset-controller-bc84c94bc-pfqss           1/1     Running     0             119m
+argocd               argocd-dex-server-598547cb8-bzk2h                          1/1     Running     0             119m
+argocd               argocd-notifications-controller-5f59d79f8c-6sp86           1/1     Running     0             119m
+argocd               argocd-redis-8b5b5b56d-559rq                               1/1     Running     0             119m
+argocd               argocd-repo-server-ff5578b69-wxt2c                         1/1     Running     0             119m
+argocd               argocd-server-5f898b9cbc-vfc8w                             1/1     Running     0             119m
+kube-system          coredns-7d764666f9-87gvl                                   1/1     Running     0             132m
+kube-system          coredns-7d764666f9-hpxqw                                   1/1     Running     0             132m
+kube-system          etcd-solidarytech-local-control-plane                      1/1     Running     0             132m
+kube-system          kindnet-5frtb                                              1/1     Running     0             132m
+kube-system          kube-apiserver-solidarytech-local-control-plane            1/1     Running     1 (99m ago)   132m
+kube-system          kube-controller-manager-solidarytech-local-control-plane   1/1     Running     3             132m
+kube-system          kube-proxy-v82bn                                           1/1     Running     0             132m
+kube-system          kube-scheduler-solidarytech-local-control-plane            1/1     Running     3             132m
+local-path-storage   local-path-provisioner-67b8995b4b-x6v4g                    1/1     Running     0             132m
+monitoring           monitoring-grafana-6b874d96d5-hz6d5                        3/3     Running     0             114m
+monitoring           monitoring-kube-prometheus-operator-5d78b4f9cb-ld9bw       1/1     Running     0             114m
+monitoring           monitoring-kube-state-metrics-5cb7b74d5-lcscq              1/1     Running     5             114m
+monitoring           monitoring-prometheus-node-exporter-96ssr                  1/1     Running     0             114m
+monitoring           prometheus-monitoring-kube-prometheus-prometheus-0         2/2     Running     1 (41m ago)   114m
+solidarytech         donation-postgres-0                                        1/1     Running     0             77s
+solidarytech         donation-service-545cc9794b-j7k56                          1/1     Running     0             68s
+solidarytech         dynamodb-init-h658s                                        0/1     Completed   0             95m
+solidarytech         dynamodb-local-787995495-f9nkd                             1/1     Running     0             111m
+solidarytech         localstack-6bfcf785b-qcb8z                                 1/1     Running     0             96m
+solidarytech         localstack-init-2zz4c                                      0/1     Completed   0             95m
+solidarytech         ngo-postgres-0                                             1/1     Running     0             77s
+solidarytech         ngo-service-7946699fdd-6m9kw                               1/1     Running     0             68s
+solidarytech         volunteer-service-5d597d6f4d-8hbd2                         1/1     Running     0             68s
+
+$ kubectl -n solidarytech get deployments,statefulsets,jobs,pods
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/donation-service    1/1     1            1           94m
+deployment.apps/dynamodb-local      1/1     1            1           111m
+deployment.apps/localstack          1/1     1            1           111m
+deployment.apps/ngo-service         1/1     1            1           94m
+deployment.apps/volunteer-service   1/1     1            1           94m
+
+NAME                                 READY   AGE
+statefulset.apps/donation-postgres   1/1     111m
+statefulset.apps/ngo-postgres        1/1     111m
+
+NAME                        STATUS     COMPLETIONS   DURATION   AGE
+job.batch/dynamodb-init     Complete   1/1           38s        95m
+job.batch/localstack-init   Complete   1/1           38s        95m
+
+NAME                                     READY   STATUS      RESTARTS   AGE
+pod/donation-postgres-0                  1/1     Running     0          77s
+pod/donation-service-545cc9794b-j7k56    1/1     Running     0          68s
+pod/dynamodb-init-h658s                  0/1     Completed   0          95m
+pod/dynamodb-local-787995495-f9nkd       1/1     Running     0          111m
+pod/localstack-6bfcf785b-qcb8z           1/1     Running     0          96m
+pod/localstack-init-2zz4c                0/1     Completed   0          95m
+pod/ngo-postgres-0                       1/1     Running     0          77s
+pod/ngo-service-7946699fdd-6m9kw         1/1     Running     0          68s
+pod/volunteer-service-5d597d6f4d-8hbd2   1/1     Running     0          68s
+
+$ kubectl -n solidarytech get services
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+donation-postgres   ClusterIP   None            <none>        5432/TCP   111m
+donation-service    ClusterIP   10.96.250.194   <none>        8082/TCP   95m
+dynamodb-local      ClusterIP   10.96.80.4      <none>        8000/TCP   111m
+localstack          ClusterIP   10.96.56.37     <none>        4566/TCP   111m
+ngo-postgres        ClusterIP   None            <none>        5432/TCP   111m
+ngo-service         ClusterIP   10.96.52.188    <none>        8081/TCP   95m
+volunteer-service   ClusterIP   10.96.241.223   <none>        8083/TCP   95m

@@ -2,9 +2,11 @@
 
 ## Escopo e estado
 
-Esta arquitetura representa o código Terraform da Fase 3A. Ela foi preparada
-para revisão e validação estática; nenhum `plan` contra conta real, `apply`,
-bootstrap, recurso AWS ou kubeconfig foi executado.
+Esta arquitetura representa o código Terraform e o plan autenticado de
+development produzido antes do bloqueio atual. O plan sanitizado resultou em
+`70 add / 0 change / 0 destroy`; nenhum `apply`, bootstrap ou recurso AWS foi
+executado. A contingência de 2026-07-27 validou Kubernetes e observabilidade
+somente no kind local.
 
 Development é o ambiente de demonstração. Production mantém a mesma interface,
 mas seus valores ainda dependem de validação financeira, aprovação executiva,
@@ -137,8 +139,9 @@ bucket é globalmente único por conta/região, versionado, criptografado,
 bloqueado ao público e possui lifecycle configurável. Velero não é instalado.
 
 CloudWatch recebe log groups básicos e, quando habilitado, logs do control
-plane. Prometheus, Grafana, OpenTelemetry, dashboards e alarmes serão
-implementados depois que sinais e objetivos operacionais forem definidos.
+plane. Prometheus, Grafana, o dashboard e alertas foram implementados apenas no
+cluster local. OpenTelemetry/Jaeger e a integração dessas ferramentas com EKS
+permanecem pendentes.
 
 ## Tags
 

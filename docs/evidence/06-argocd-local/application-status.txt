@@ -1,0 +1,8 @@
+Recorded: 2026-07-27T18:33:24-03:00
+
+$ kubectl -n argocd get application solidarytech-local -o wide
+NAME                 SYNC STATUS   HEALTH STATUS   REVISION                                   PROJECT
+solidarytech-local   Synced        Healthy         ff98bf20b7fcf65f0ec640f2776744e949a6f9e3   default
+
+$ kubectl -n argocd get application solidarytech-local (selected status)
+sync=Synced health=Healthy operation=Succeeded revision=ff98bf20b7fcf65f0ec640f2776744e949a6f9e3

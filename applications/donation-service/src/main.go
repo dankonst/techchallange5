@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/aws/aws-sdk-go/aws"
@@ -13,7 +14,77 @@ import (
 	"github.com/aws/aws-sdk-go/service/sqs"
 	_ "github.com/jackc/pgx/v4/stdlib"
 	"github.com/joho/godotenv"
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
+
+var (
+	httpRequestsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: "solidarytech",
+			Subsystem: "donation_service",
+			Name:      "http_requests_total",
+			Help:      "Total de requisições HTTP processadas.",
+		},
+		[]string{"method", "path", "status"},
+	)
+	httpRequestDuration = prometheus.NewHistogramVec(
+		prometheus.HistogramOpts{
+			Namespace: "solidarytech",
+			Subsystem: "donation_service",
+			Name:      "http_request_duration_seconds",
+			Help:      "Duração das requisições HTTP em segundos.",
+			Buckets:   prometheus.DefBuckets,
+		},
+		[]string{"method", "path"},
+	)
+	applicationErrorsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: "solidarytech",
+			Subsystem: "donation_service",
+			Name:      "application_errors_total",
+			Help:      "Total de erros da aplicação por categoria.",
+		},
+		[]string{"kind"},
+	)
+	donationsProcessedTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: "solidarytech",
+			Subsystem: "donation_service",
+			Name:      "donations_processed_total",
+			Help:      "Total de doações persistidas por status.",
+		},
+		[]string{"status"},
+	)
+	postgresFailuresTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: "solidarytech",
+			Subsystem: "donation_service",
+			Name:      "postgres_failures_total",
+			Help:      "Total de falhas PostgreSQL por operação.",
+		},
+		[]string{"operation"},
+	)
+	sqsFailuresTotal = prometheus.NewCounter(
+		prometheus.CounterOpts{
+			Namespace: "solidarytech",
+			Subsystem: "donation_service",
+			Name:      "sqs_failures_total",
+			Help:      "Total de falhas ao publicar eventos no SQS.",
+		},
+	)
+)
+
+func init() {
+	prometheus.MustRegister(
+		httpRequestsTotal,
+		httpRequestDuration,
+		applicationErrorsTotal,
+		donationsProcessedTotal,
+		postgresFailuresTotal,
+		sqsFailuresTotal,
+	)
+}
 
 type Donation struct {
 	ID        int       `json:"id"`
@@ -70,9 +141,42 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", app.HealthHandler)
 	mux.HandleFunc("/donations", app.DonationHandler)
+	mux.Handle("/metrics", promhttp.Handler())
 
 	log.Printf("donation-service rodando na porta %s", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	log.Fatal(http.ListenAndServe(":"+port, metricsMiddleware(mux)))
+}
+
+type responseRecorder struct {
+	http.ResponseWriter
+	statusCode int
+}
+
+func (r *responseRecorder) WriteHeader(statusCode int) {
+	r.statusCode = statusCode
+	r.ResponseWriter.WriteHeader(statusCode)
+}
+
+func metricsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/metrics" {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		startedAt := time.Now()
+		recorder := &responseRecorder{ResponseWriter: w, statusCode: http.StatusOK}
+		next.ServeHTTP(recorder, r)
+
+		status := strconv.Itoa(recorder.statusCode)
+		httpRequestsTotal.WithLabelValues(r.Method, r.URL.Path, status).Inc()
+		httpRequestDuration.WithLabelValues(r.Method, r.URL.Path).
+			Observe(time.Since(startedAt).Seconds())
+
+		if recorder.statusCode >= http.StatusInternalServerError {
+			applicationErrorsTotal.WithLabelValues("http_5xx").Inc()
+		}
+	})
 }
 
 func (a *App) HealthHandler(w http.ResponseWriter, r *http.Request) {
@@ -87,6 +191,7 @@ func (a *App) DonationHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		var d Donation
 		if err := json.NewDecoder(r.Body).Decode(&d); err != nil {
+			applicationErrorsTotal.WithLabelValues("invalid_payload").Inc()
 			http.Error(w, `{"error":"Payload inválido"}`, http.StatusBadRequest)
 			return
 		}
@@ -98,10 +203,13 @@ func (a *App) DonationHandler(w http.ResponseWriter, r *http.Request) {
 		).Scan(&d.ID, &d.CreatedAt)
 
 		if err != nil {
+			postgresFailuresTotal.WithLabelValues("insert").Inc()
 			log.Printf("Erro ao salvar doação: %v", err)
 			http.Error(w, `{"error":"Erro interno"}`, http.StatusInternalServerError)
 			return
 		}
+
+		donationsProcessedTotal.WithLabelValues(d.Status).Inc()
 
 		if a.SqsSvc != nil {
 			go a.sendNotificationEvent(d)
@@ -115,6 +223,7 @@ func (a *App) DonationHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		rows, err := a.DB.Query("SELECT id, ngo_id, amount, donor_name, status, created_at FROM donations ORDER BY id DESC")
 		if err != nil {
+			postgresFailuresTotal.WithLabelValues("select").Inc()
 			http.Error(w, `{"error":"Erro interno"}`, http.StatusInternalServerError)
 			return
 		}
@@ -123,7 +232,11 @@ func (a *App) DonationHandler(w http.ResponseWriter, r *http.Request) {
 		donations := []Donation{}
 		for rows.Next() {
 			var d Donation
-			rows.Scan(&d.ID, &d.NgoID, &d.Amount, &d.DonorName, &d.Status, &d.CreatedAt)
+			if err := rows.Scan(&d.ID, &d.NgoID, &d.Amount, &d.DonorName, &d.Status, &d.CreatedAt); err != nil {
+				postgresFailuresTotal.WithLabelValues("scan").Inc()
+				http.Error(w, `{"error":"Erro interno"}`, http.StatusInternalServerError)
+				return
+			}
 			donations = append(donations, d)
 		}
 
@@ -141,6 +254,7 @@ func (a *App) sendNotificationEvent(d Donation) {
 		QueueUrl:    aws.String(a.SqsQueueURL),
 	})
 	if err != nil {
+		sqsFailuresTotal.Inc()
 		log.Printf("Falha ao despachar evento SQS: %v", err)
 	}
 }

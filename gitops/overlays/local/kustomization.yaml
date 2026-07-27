@@ -1,0 +1,95 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: solidarytech
+
+resources:
+  - ../../base
+  - dependencies
+
+images:
+  - name: solidarytech-ngo-service
+    newTag: local
+  - name: solidarytech-donation-service
+    newTag: local
+  - name: solidarytech-volunteer-service
+    newTag: local
+
+secretGenerator:
+  - name: ngo-service-secret
+    literals:
+      - DATABASE_URL=postgresql://solidarytech_ngo:local_ngo_password@ngo-postgres:5432/solidarytech_ngo?sslmode=disable
+  - name: donation-service-secret
+    literals:
+      - DATABASE_URL=postgresql://solidarytech_donation:local_donation_password@donation-postgres:5432/solidarytech_donation?sslmode=disable
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+      - AWS_SESSION_TOKEN=local
+  - name: volunteer-service-secret
+    literals:
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+      - AWS_SESSION_TOKEN=local
+  - name: ngo-postgres-secret
+    literals:
+      - POSTGRES_DB=solidarytech_ngo
+      - POSTGRES_USER=solidarytech_ngo
+      - POSTGRES_PASSWORD=local_ngo_password
+  - name: donation-postgres-secret
+    literals:
+      - POSTGRES_DB=solidarytech_donation
+      - POSTGRES_USER=solidarytech_donation
+      - POSTGRES_PASSWORD=local_donation_password
+  - name: local-aws-credentials
+    literals:
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+      - AWS_SESSION_TOKEN=local
+
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    app.kubernetes.io/part-of: solidarytech
+    app.kubernetes.io/managed-by: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: donation-service-config
+    patch: |-
+      - op: add
+        path: /data/AWS_SQS_URL
+        value: http://localstack:4566/queue/us-east-1/000000000000/solidarytech-donations-local
+      - op: add
+        path: /data/AWS_SQS_ENDPOINT_URL
+        value: http://localstack:4566
+  - target:
+      kind: ConfigMap
+      name: volunteer-service-config
+    patch: |-
+      - op: add
+        path: /data/AWS_DYNAMODB_ENDPOINT_URL
+        value: http://dynamodb-local:8000
+  - target:
+      kind: Deployment
+      name: ngo-service
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: donation-service
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: volunteer-service
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never

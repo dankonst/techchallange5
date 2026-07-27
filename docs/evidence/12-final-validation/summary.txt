@@ -1,0 +1,61 @@
+Final local validation
+Date: 2026-07-27
+
+Environment:
+- Docker Desktop: running
+- kind cluster: solidarytech-local
+- Kubernetes node: Ready, v1.35.0
+
+GitOps:
+- Argo CD Application: solidarytech-local
+- revision: ff98bf20b7fcf65f0ec640f2776744e949a6f9e3
+- sync: Synced
+- health: Healthy
+- operation: Succeeded
+
+Applications:
+- ngo-service Deployment: 1/1
+- donation-service Deployment: 1/1
+- volunteer-service Deployment: 1/1
+- PostgreSQL StatefulSets: 1/1 each
+- DynamoDB Local and LocalStack: Running
+- initialization Jobs: Complete
+- final smoke test: PASS for all health, create, query and local SQS checks
+
+Observability:
+- Prometheus target donation-service: up
+- Grafana database: ok
+- Dashboard: SolidaryTech - Donation SRE
+- availability query: 1 in the recorded 5-minute local window
+- P95 query: approximately 4.75 ms in the recorded local window
+- error budget consumed query: 0% in the recorded local window
+
+Static/local checks:
+- Docker Compose config: pass
+- Markdown internal links: pass
+- repository YAML parse: pass
+- actionlint: pass
+- application Kustomize render: pass
+- observability Kustomize render: pass
+- Kubernetes server-side dry-run: pass
+- dashboard JSON parse: pass
+- Python compile validation: pass
+- go test: pass (no test files)
+- go vet: pass
+- Terraform fmt check: pass
+- Terraform validate bootstrap/development/production: pass
+- Terraform apply/destroy: not executed
+- AWS commands in contingency: not executed
+
+Repository:
+- branch: main
+- starting HEAD preserved: fdf5a8bc484dcd19ef3e04e74ad633b91124ca66
+- .gitignore restored to the repository version before final staging
+- sensitive filename and content audit: pass
+- local absolute path and internal-process term audit: pass
+
+Report:
+- docs/FINAL_REPORT.pdf: created and visually inspected
+- pages: 9
+- blank pages: none
+- out-of-bounds text blocks: none

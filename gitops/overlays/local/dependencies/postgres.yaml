@@ -1,0 +1,169 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ngo-postgres
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: ngo-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ngo-postgres
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: ngo-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ngo-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ngo-postgres
+        app.kubernetes.io/component: database
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:16.3-alpine3.20
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: ngo-postgres-secret
+          ports:
+            - name: postgres
+              containerPort: 5432
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d/001-init.sql
+              subPath: 001-init.sql
+              readOnly: true
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: init
+          configMap:
+            name: ngo-postgres-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: donation-postgres
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: donation-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: donation-postgres
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: donation-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: donation-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: donation-postgres
+        app.kubernetes.io/component: database
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:16.3-alpine3.20
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: donation-postgres-secret
+          ports:
+            - name: postgres
+              containerPort: 5432
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d/001-init.sql
+              subPath: 001-init.sql
+              readOnly: true
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: init
+          configMap:
+            name: donation-postgres-init

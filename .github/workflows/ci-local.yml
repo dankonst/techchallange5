@@ -1,0 +1,149 @@
+name: CI Local e DevSecOps
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-local-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application-quality:
+    name: Testes e validações das aplicações
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            applications/ngo-service/src/requirements.txt
+            applications/volunteer-service/src/requirements.txt
+
+      - name: Validar fontes Python
+        run: |
+          python -m compileall -q applications/ngo-service/src
+          python -m compileall -q applications/volunteer-service/src
+          python -m pip install \
+            -r applications/ngo-service/src/requirements.txt \
+            -r applications/volunteer-service/src/requirements.txt
+          python -m pip check
+
+      - name: Configurar Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: applications/donation-service/src/go.mod
+          cache-dependency-path: applications/donation-service/src/go.sum
+
+      - name: Testar Donation Service
+        working-directory: applications/donation-service/src
+        run: |
+          go test ./...
+          go vet ./...
+
+  containers-and-security:
+    name: Imagens e Trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Trivy no filesystem
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Construir as três imagens locais
+        run: |
+          docker build \
+            -t solidarytech-ngo-service:ci \
+            applications/ngo-service
+          docker build \
+            -t solidarytech-donation-service:ci \
+            applications/donation-service
+          docker build \
+            -t solidarytech-volunteer-service:ci \
+            applications/volunteer-service
+
+      - name: Trivy na imagem NGO
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          image-ref: solidarytech-ngo-service:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+          skip-setup-trivy: true
+
+      - name: Trivy na imagem Donation
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          image-ref: solidarytech-donation-service:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+          skip-setup-trivy: true
+
+      - name: Trivy na imagem Volunteer
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          image-ref: solidarytech-volunteer-service:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+          skip-setup-trivy: true
+
+  manifests-and-terraform:
+    name: Kustomize e Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Renderizar overlay local
+        run: |
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            registry.k8s.io/kubectl:v1.35.0 \
+            kustomize gitops/overlays/local > /tmp/solidarytech-local.yaml
+          test -s /tmp/solidarytech-local.yaml
+          grep -q "kind: Deployment" /tmp/solidarytech-local.yaml
+
+      - name: Validar JSON do dashboard
+        run: python -m json.tool observability/dashboards/solidarytech-donation-sre.json >/dev/null
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.12.2"
+          terraform_wrapper: false
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive infrastructure/terraform
+
+      - name: Terraform init e validate sem backend
+        run: |
+          for directory in \
+            infrastructure/terraform/bootstrap \
+            infrastructure/terraform/environments/development \
+            infrastructure/terraform/environments/production
+          do
+            terraform -chdir="$directory" init -backend=false -input=false
+            terraform -chdir="$directory" validate
+          done

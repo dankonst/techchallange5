@@ -1,157 +1,126 @@
 # SolidaryTech
 
-A SolidaryTech é uma plataforma para conectar ONGs, doadores e voluntários.
-Este repositório será desenvolvido durante o Hackathon da Fase 5 da Pós-Tech
-FIAP, com o objetivo de entregar uma solução funcional, demonstrável,
-documentada e operável em nuvem.
+A SolidaryTech conecta ONGs, doadores e voluntários por meio de três
+microsserviços. Desenvolvemos este projeto no Hackathon da Fase 5 da Pós-Tech
+FIAP com foco em conteinerização, infraestrutura como código, Kubernetes,
+GitOps, observabilidade, SRE, FinOps, ITSM e continuidade de negócios.
 
-## Microsserviços importados
+O `donation-service` é o **Hot Path** da plataforma. Por isso, concentramos
+nele a instrumentação, os indicadores de confiabilidade e os objetivos de
+serviço.
 
-- `ngo-service`: cadastro e gestão de ONGs parceiras, em
-  `applications/ngo-service/src/`.
-- `donation-service`: processamento de doações, em
-  `applications/donation-service/src/`.
-- `volunteer-service`: cadastro de voluntários e associação com campanhas, em
-  `applications/volunteer-service/src/`.
+## Estado da entrega
 
-> O `donation-service` é o **Hot Path** da plataforma e receberá prioridade nas
-> práticas de confiabilidade, desempenho, observabilidade e recuperação.
+Comprovamos a aplicação em dois ambientes locais:
 
-## Stack tecnológica planejada
+- Docker Compose, com os três serviços executando como usuário não root;
+- cluster kind `solidarytech-local`, com ArgoCD, Prometheus e Grafana.
 
-- Contêineres e execução local: Docker e Docker Compose
-- Orquestração: Kubernetes e Amazon EKS
-- Registro de imagens: Amazon ECR
-- Dados: Amazon RDS PostgreSQL e Amazon DynamoDB
-- Mensageria: Amazon SQS
-- Infraestrutura como código: Terraform
-- CI/CD e GitOps: GitHub Actions e ArgoCD
-- Segurança: Trivy
-- Observabilidade: Prometheus, Grafana, OpenTelemetry e APM/AIOps
-- Backup e recuperação: Velero e Amazon S3
+No Kubernetes, validamos os três microsserviços em estado `Running`, dois
+PostgreSQL independentes, DynamoDB Local, LocalStack/SQS e o fluxo completo de
+criação e consulta de ONGs, doações e voluntários. O ArgoCD reconciliou a
+aplicação como `Synced` e `Healthy`.
 
-## Estado atual
+Também estruturamos a infraestrutura AWS em módulos Terraform. Executamos
+`terraform fmt`, `terraform validate` e um plan autenticado de development com
+`70 add, 0 change e 0 destroy`.
 
-**Ambiente local conteinerizado e código AWS validado estaticamente.** Os três microsserviços possuem
-imagens próprias, executam como usuário não root e são orquestrados com dois
-PostgreSQL independentes, DynamoDB Local e LocalStack para SQS. Builds,
-healthchecks, smoke tests, publicação SQS e persistência após reinicialização
-foram comprovados em `docs/evidence/02-docker/`.
+O AWS Academy permaneceu bloqueado no estado `account is still in cleanup`
+durante a janela final de execução. Mantivemos a infraestrutura AWS como código
+validado e planejado e utilizamos Kubernetes local como contingência técnica.
+Não provisionamos EKS, RDS, ECR ou qualquer outro recurso AWS.
 
-O Terraform modela VPC, EKS, ECR, RDS, SQS/DLQ, DynamoDB, IAM/IRSA, Secrets
-Manager, CloudWatch, S3/Velero e backend remoto. Bootstrap, development e
-production passaram por `fmt` e `validate` em `docs/evidence/03-terraform/`.
+## Microsserviços
 
-O preflight AWS Academy está preparado com backend local em development,
-endpoint EKS administrativo restrito e alternativas opcionais para roles
-preexistentes. A validação online permanece pendente porque a credencial
-temporária disponível estava inválida.
+| Serviço | Responsabilidade | Persistência/mensageria |
+|---|---|---|
+| `ngo-service` | Cadastro e consulta de ONGs | PostgreSQL |
+| `donation-service` | Processamento de doações | PostgreSQL e SQS |
+| `volunteer-service` | Cadastro e consulta de voluntários | DynamoDB |
 
-Não há infraestrutura provisionada, state local ou recursos externos em nuvem.
+O código está em `applications/<serviço>/src/`. As imagens usam versões fixas,
+healthchecks e UID/GID 10001.
 
-## Requisitos
+## Componentes principais
 
-Para a execução local são necessários:
+- Docker e Docker Compose;
+- Kubernetes com kind;
+- Kustomize e ArgoCD;
+- Terraform;
+- GitHub Actions e Trivy;
+- PostgreSQL, DynamoDB Local e LocalStack;
+- Prometheus e Grafana;
+- documentação de SRE, FinOps, ITSM, PCN e Disaster Recovery.
 
-- Git;
-- Docker Engine com daemon Linux ativo;
-- Docker Compose v2;
-- Terraform 1.10 ou superior para validar a infraestrutura;
-- PowerShell 5.1 ou superior para os scripts principais, ou shell compatível
-  para inicialização e parada.
+OpenTelemetry/Jaeger e Velero ficaram preparados apenas como evolução. Não os
+implantamos nem apresentamos traces, backups ou restaurações como evidência.
 
-O ambiente foi validado com Git 2.50.1, Docker 28.2.2, Docker Compose 2.37.1 e
-PowerShell 5.1. O Terraform foi validado com 1.12.2, provider AWS 5.100.0 e TLS
-4.3.0. Python e Go no host não são necessários, pois dependências,
-testes e builds são executados nos containers.
+## Execução com Docker Compose
 
-Nunca armazene credenciais ou segredos neste repositório.
-
-## Execução local
-
-Copie os valores locais de exemplo. Eles são fictícios e servem somente para o
-ambiente Docker Compose:
+Os valores de `.env.example` são fictícios e exclusivos do ambiente local:
 
 ```powershell
 Copy-Item .env.example .env
-```
-
-Em Shell:
-
-```sh
-cp .env.example .env
-```
-
-Inicie o ambiente:
-
-```powershell
 .\scripts\start-local.ps1
-```
-
-Ou:
-
-```sh
-sh scripts/start-local.sh
-```
-
-Execute os smoke tests:
-
-```powershell
 .\scripts\smoke-local.ps1
 ```
 
-O relatório é salvo em `docs/evidence/02-docker/`.
+Em shell:
 
-Visualize os logs:
-
-```powershell
-docker compose logs --follow
-docker compose logs --follow donation-service
+```sh
+cp .env.example .env
+sh scripts/start-local.sh
+sh scripts/smoke-local.sh
 ```
 
-Pare o ambiente preservando os volumes:
+Para parar o Compose sem remover volumes:
 
 ```powershell
 .\scripts\stop-local.ps1
 ```
 
-Para um reset explícito dos dados locais:
+O reset explícito dos dados locais usa
+`.\scripts\stop-local.ps1 -Volumes`.
 
-```powershell
-.\scripts\stop-local.ps1 -Volumes
-```
-
-O reset remove somente os volumes declarados no Compose. Imagens não são
-removidas e nenhum `prune` é executado.
-
-### Endpoints locais
+### Endpoints do Compose
 
 | Componente | Endereço |
 |---|---|
-| NGO Service | `http://localhost:8081` |
-| Donation Service | `http://localhost:8082` |
-| Volunteer Service | `http://localhost:8083` |
+| NGO | `http://localhost:8081` |
+| Donation | `http://localhost:8082` |
+| Volunteer | `http://localhost:8083` |
 | PostgreSQL NGO | `localhost:5433` |
 | PostgreSQL Donation | `localhost:5434` |
 | DynamoDB Local | `http://localhost:8000` |
-| LocalStack SQS | `http://localhost:4566` |
+| LocalStack | `http://localhost:4566` |
 
-### Solução de problemas
+## Kubernetes e GitOps
 
-- **Daemon indisponível:** inicie o Docker Desktop e confirme `docker info`.
-- **Arquivo `.env` ausente:** copie novamente `.env.example`; nunca versione
-  `.env`.
-- **Porta ocupada:** altere somente a porta do host correspondente no `.env`.
-- **Container não saudável:** execute `docker compose ps` e
-  `docker compose logs <serviço>`.
-- **Dados locais inconsistentes:** faça o reset explícito de volumes e inicie
-  novamente. Essa operação apaga os dados locais.
+Organizamos os manifests em:
+
+- `gitops/base/`;
+- `gitops/overlays/local/`;
+- `gitops/argocd/applications/solidarytech-local.yaml`.
+
+O overlay local utiliza imagens `:local`, dependências locais e valores
+fictícios. Os Deployments possuem probes, requests/limits, ServiceAccounts e
+security context non-root. O `donation-service` também possui
+PodDisruptionBudget.
+
+O smoke test do cluster pode ser repetido com o kubeconfig local dedicado:
+
+```powershell
+$k = "$env:USERPROFILE\.kube\solidarytech-local.config"
+Get-Content -Raw -Encoding UTF8 scripts/smoke-local.py |
+  kubectl --kubeconfig $k --context kind-solidarytech-local `
+    -n solidarytech exec -i deployment/volunteer-service -- `
+    env PYTHONIOENCODING=utf-8 python -
+```
 
 ## Terraform sem provisionamento
 
-O código e os comandos permitidos nesta fase estão em
-`infrastructure/terraform/README.md`. Para repetir a validação após baixar os
-providers:
+Mantivemos o código validado em `infrastructure/terraform/`. Para repetir as
+verificações locais:
 
 ```powershell
 terraform fmt -recursive -check infrastructure/terraform
@@ -160,20 +129,24 @@ terraform -chdir=infrastructure/terraform/environments/development validate
 terraform -chdir=infrastructure/terraform/environments/production validate
 ```
 
-Não execute `plan` contra conta real, `apply`, `destroy` ou o bootstrap sem
-autorização explícita. Os arquivos `backend.hcl.example` e
-`terraform.tfvars.example` não contêm credenciais.
+Esses comandos não provisionam recursos. `terraform apply` e
+`terraform destroy` exigem autorização e uma sessão AWS válida.
 
-## Documentação
+## Documentação e evidências
 
-- [Plano de execução](docs/EXECUTION_PLAN.md)
-- [Proveniência da importação](docs/SOURCE_IMPORT.md)
-- [Análise técnica das aplicações](docs/APPLICATION_ANALYSIS.md)
-- [Checklist de evidências](docs/EVIDENCE_CHECKLIST.md)
+- [Relatório final](docs/FINAL_REPORT.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
-- [Arquitetura AWS planejada](docs/architecture/AWS_INFRASTRUCTURE.md)
-- [Infraestrutura Terraform](infrastructure/terraform/README.md)
-- [Direcionadores de custo](docs/finops/TERRAFORM_COST_DRIVERS.md)
-- [Preflight AWS Academy](docs/aws-academy/AWS_ACADEMY_PREFLIGHT.md)
-- [Decisões iniciais](docs/DECISIONS.md)
+- [Plano de execução](docs/EXECUTION_PLAN.md)
+- [Decisões arquiteturais](docs/DECISIONS.md)
+- [Checklist de evidências](docs/EVIDENCE_CHECKLIST.md)
 - [Checklist de entrega](docs/DELIVERY_CHECKLIST.md)
+- [SRE do donation-service](docs/sre/SRE.md)
+- [FinOps](docs/finops/FINOPS.md)
+- [Ciclo de incidentes](docs/itsm/INCIDENT_LIFECYCLE.md)
+- [Plano de Continuidade de Negócio](docs/disaster-recovery/PCN.md)
+- [Warm Standby](docs/disaster-recovery/WARM_STANDBY.md)
+- [Roteiro do vídeo](docs/video/ROTEIRO.md)
+- [Evidências da execução](docs/evidence/)
+
+Não versionamos credenciais, `.env`, state, tfvars locais, planos binários,
+kubeconfig ou tokens de ferramentas.

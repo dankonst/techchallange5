@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ngo-postgres-init
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  001-init.sql: |
+    CREATE TABLE IF NOT EXISTS ngos (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        email VARCHAR(100) UNIQUE NOT NULL,
+        cause VARCHAR(100) NOT NULL,
+        city VARCHAR(100) NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    );
+
+    INSERT INTO ngos (name, email, cause, city) VALUES
+    ('Anjos de Patas', 'contato@anjosdepatas.org', 'Proteção Animal', 'Osasco'),
+    ('Educa Mais', 'info@educamais.org', 'Educação', 'São Paulo')
+    ON CONFLICT (email) DO NOTHING;
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: donation-postgres-init
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  001-init.sql: |
+    CREATE TABLE IF NOT EXISTS donations (
+        id SERIAL PRIMARY KEY,
+        ngo_id INT NOT NULL,
+        amount NUMERIC(10, 2) NOT NULL,
+        donor_name VARCHAR(100) NOT NULL,
+        status VARCHAR(20) NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    );
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dynamodb-init-script
+  namespace: solidarytech
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  dynamodb-init.py: |
+    import os
+    import sys
+    import time
+
+    import boto3
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    region = os.getenv("AWS_REGION", "us-east-1")
+    table_name = os.getenv("AWS_DYNAMODB_TABLE", "SolidaryTechVolunteers")
+    endpoint_url = os.getenv("AWS_DYNAMODB_ENDPOINT_URL")
+    client = boto3.client("dynamodb", region_name=region, endpoint_url=endpoint_url)
+
+    for attempt in range(1, 31):
+        try:
+            client.list_tables(Limit=1)
+            break
+        except (BotoCoreError, ClientError) as error:
+            if attempt == 30:
+                print(f"DynamoDB Local indisponível: {error}", file=sys.stderr)
+                sys.exit(1)
+            time.sleep(2)
+
+    try:
+        client.describe_table(TableName=table_name)
+        print(f"Tabela já existe: {table_name}")
+    except client.exceptions.ResourceNotFoundException:
+        client.create_table(
+            TableName=table_name,
+            AttributeDefinitions=[
+                {"AttributeName": "volunteer_id", "AttributeType": "S"},
+            ],
+            KeySchema=[
+                {"AttributeName": "volunteer_id", "KeyType": "HASH"},
+            ],
+            BillingMode="PAY_PER_REQUEST",
+        )
+        client.get_waiter("table_exists").wait(
+            TableName=table_name,
+            WaiterConfig={"Delay": 1, "MaxAttempts": 30},
+        )
+        print(f"Tabela criada: {table_name}")

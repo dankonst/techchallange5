@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: donation-service
+  namespace: solidarytech
+  labels:
+    app.kubernetes.io/part-of: solidarytech
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - solidarytech
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: donation-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

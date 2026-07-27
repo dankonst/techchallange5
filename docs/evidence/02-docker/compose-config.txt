@@ -29,14 +29,14 @@ services:
         target: /var/lib/postgresql/data
         volume: {}
       - type: bind
-        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\donation-service\src\db\init.sql
+        source: applications\donation-service\src\db\init.sql
         target: /docker-entrypoint-initdb.d/001-init.sql
         read_only: true
         bind:
           create_host_path: true
   donation-service:
     build:
-      context: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\donation-service
+      context: applications\donation-service
       dockerfile: Dockerfile
     depends_on:
       donation-db:
@@ -87,7 +87,7 @@ services:
     restart: "no"
     volumes:
       - type: bind
-        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\scripts\dynamodb-init.py
+        source: scripts\dynamodb-init.py
         target: /scripts/dynamodb-init.py
         read_only: true
         bind:
@@ -175,7 +175,7 @@ services:
     restart: "no"
     volumes:
       - type: bind
-        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\scripts\localstack-init.sh
+        source: scripts\localstack-init.sh
         target: /scripts/localstack-init.sh
         read_only: true
         bind:
@@ -209,14 +209,14 @@ services:
         target: /var/lib/postgresql/data
         volume: {}
       - type: bind
-        source: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\ngo-service\src\db\init.sql
+        source: applications\ngo-service\src\db\init.sql
         target: /docker-entrypoint-initdb.d/001-init.sql
         read_only: true
         bind:
           create_host_path: true
   ngo-service:
     build:
-      context: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\ngo-service
+      context: applications\ngo-service
       dockerfile: Dockerfile
     depends_on:
       ngo-db:
@@ -237,7 +237,7 @@ services:
     restart: unless-stopped
   volunteer-service:
     build:
-      context: C:\Users\daniel.freire_ipnet\Desktop\Nova pasta\Tech Challange\Tech5\applications\volunteer-service
+      context: applications\volunteer-service
       dockerfile: Dockerfile
     depends_on:
       dynamodb-init:

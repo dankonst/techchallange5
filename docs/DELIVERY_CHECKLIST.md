@@ -1,43 +1,43 @@
 # Checklist de entrega
 
-## Fase 0 — estrutura inicial
+## Comprovado localmente
 
-- [x] Repositório Git inicializado.
-- [x] Estrutura de diretórios criada.
-- [x] Arquivos básicos de governança criados.
-- [x] Plano, arquitetura, decisões e checklists documentados.
-- [x] Nenhuma aplicação fictícia, dependência ou infraestrutura criada.
-- [x] Primeiro commit revisado e autorizado.
+- [x] Três microsserviços construídos como imagens locais.
+- [x] Cluster kind `solidarytech-local` com node `Ready`.
+- [x] PostgreSQL NGO/Donation, DynamoDB Local e SQS LocalStack no Kubernetes.
+- [x] Manifests base/overlay Kustomize com probes, recursos e non-root.
+- [x] Donation com ServiceAccount e PodDisruptionBudget.
+- [x] ArgoCD `Synced`, `Healthy` e operação `Succeeded`.
+- [x] Health e CRUD dos três serviços.
+- [x] Evento de doação recebido na fila SQS local.
+- [x] Prometheus coletando o endpoint do Donation.
+- [x] Grafana saudável e dashboard provisionado.
+- [x] SLO 99% e P95 abaixo de 500 ms definidos com alertas.
 
-## Aplicações e execução local
+## Código e automação
 
-- [x] Três microsserviços importados e analisados.
-- [x] Requisitos e contratos documentados.
-- [x] Testes dos serviços executados.
-- [x] Dockerfiles e Docker Compose implementados e validados.
+- [x] Terraform preservado e plan existente preservado.
+- [x] Workflow com Python, Go, build, Trivy, Kustomize e Terraform.
+- [x] Estratégia FinOps, ITSM e DR documentada.
+- [x] Relatório final em Markdown/PDF e roteiro de vídeo preparados.
+- [ ] Executar e registrar o workflow no GitHub.
+- [ ] Implantar tracing e capturar trace de `POST /donations`.
 
-## Plataforma e entrega
+## AWS — não executado por bloqueio
 
-- [x] Infraestrutura Terraform criada, formatada e validada estaticamente.
-- [ ] Autorização obtida antes de qualquer `terraform apply`.
-- [ ] Workloads Kubernetes validados no Amazon EKS.
-- [ ] Pipeline GitHub Actions com testes, lint, build e Trivy validado.
-- [ ] Imagens publicadas no Amazon ECR.
-- [ ] Deploy final reconciliado pelo ArgoCD.
+- [ ] EKS provisionado.
+- [ ] RDS provisionado.
+- [ ] ECR provisionado e imagens publicadas.
+- [ ] SQS/DynamoDB provisionados.
+- [ ] Failover ativo-passivo testado.
+- [ ] Velero/S3 instalado e restauração testada.
 
-## Operação
+Nenhum dos itens AWS acima pode ser marcado com base apenas no plan.
 
-- [ ] Métricas, logs e traces instrumentados.
-- [ ] Dashboards e alertas testados.
-- [ ] Golden Metrics, SLIs e SLOs do `donation-service` documentados.
-- [ ] Custos e decisões FinOps documentados.
-- [ ] Fluxo ITSM/AIOps demonstrado.
-- [ ] Backup e restauração com Velero/S3 testados.
+## Antes da submissão
 
-## Entrega acadêmica
-
-- [ ] Checklist de evidências completo e com caminhos válidos.
-- [ ] Relatório final revisado contra os critérios de avaliação.
-- [ ] Vídeo roteirizado, gravado e revisado.
-- [ ] Ausência de credenciais e segredos confirmada.
-- [ ] Estado final do repositório revisado.
+- [x] Copiar o print real do AWS Academy para a pasta indicada.
+- [x] Revisar `git diff` e confirmar ausência de credenciais.
+- [x] Obter autorização antes de commit e push.
+- [ ] Gravar o vídeo seguindo `docs/video/ROTEIRO.md`.
+- [ ] Capturar telas reais de ArgoCD e Grafana durante a gravação.
