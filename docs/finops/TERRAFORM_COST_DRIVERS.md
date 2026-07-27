@@ -41,3 +41,21 @@ deve revisar budgets, alertas de custo, ownership dos ECR, região, capacidade,
 retenções e o impacto do NAT.
 
 Production não possui aprovação financeira ou executiva nesta fase.
+
+## Validação pelo primeiro plano
+
+O plano autenticado de development em 2026-07-26 contém 70 recursos para criar,
+zero para alterar e zero para destruir. Os custos recorrentes mais relevantes
+continuam sendo um EKS control plane, dois nodes On-Demand `t3.medium`, um NAT
+Gateway e dois RDS Single-AZ `db.t4g.micro`.
+
+Antes de um apply autorizado, confirmar:
+
+- tempo suficiente na sessão acadêmica para EKS, RDS e posterior destroy;
+- permissões `iam:CreateRole` e `iam:PassRole`;
+- orçamento e ownership do ambiente;
+- preservação e backup seguro do state local;
+- remoção de objetos S3 e imagens ECR antes do destroy, pois
+  `force_destroy`/`force_delete` estão desabilitados.
+
+O plano não cria recursos e não representa aprovação financeira para o apply.

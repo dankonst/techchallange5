@@ -1,0 +1,2185 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # module.backup[0].data.aws_iam_policy_document.bucket will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "bucket" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "s3:*",
+            ]
+          + effect    = "Deny"
+          + resources = [
+              + (known after apply),
+              + (known after apply),
+            ]
+          + sid       = "DenyInsecureTransport"
+
+          + condition {
+              + test     = "Bool"
+              + values   = [
+                  + "false",
+                ]
+              + variable = "aws:SecureTransport"
+            }
+
+          + principals {
+              + identifiers = [
+                  + "*",
+                ]
+              + type        = "*"
+            }
+        }
+    }
+
+  # module.backup[0].data.aws_iam_policy_document.velero will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "velero" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "s3:GetBucketLocation",
+              + "s3:ListBucket",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ListBackupBucket"
+        }
+      + statement {
+          + actions   = [
+              + "s3:AbortMultipartUpload",
+              + "s3:DeleteObject",
+              + "s3:GetObject",
+              + "s3:ListMultipartUploadParts",
+              + "s3:PutObject",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ManageBackupObjects"
+        }
+      + statement {
+          + actions   = [
+              + "ec2:DescribeAvailabilityZones",
+              + "ec2:DescribeSnapshots",
+              + "ec2:DescribeTags",
+              + "ec2:DescribeVolumeAttribute",
+              + "ec2:DescribeVolumes",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + "*",
+            ]
+          + sid       = "DiscoverVolumesAndSnapshots"
+        }
+      + statement {
+          + actions   = [
+              + "ec2:CreateSnapshot",
+              + "ec2:CreateTags",
+              + "ec2:CreateVolume",
+              + "ec2:DeleteSnapshot",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + "arn:aws:ec2:us-east-1:[ACCOUNT_REDACTED]:snapshot/*",
+              + "arn:aws:ec2:us-east-1:[ACCOUNT_REDACTED]:volume/*",
+            ]
+          + sid       = "ManageVeleroSnapshots"
+        }
+    }
+
+  # module.backup[0].data.aws_iam_policy_document.velero_assume_role will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "velero_assume_role" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions = [
+              + "sts:AssumeRoleWithWebIdentity",
+            ]
+          + effect  = "Allow"
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "sts.amazonaws.com",
+                ]
+              + variable = (known after apply)
+            }
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "system:serviceaccount:velero:velero",
+                ]
+              + variable = (known after apply)
+            }
+
+          + principals {
+              + identifiers = [
+                  + (known after apply),
+                ]
+              + type        = "Federated"
+            }
+        }
+    }
+
+  # module.backup[0].aws_iam_role.velero[0] will be created
+  + resource "aws_iam_role" "velero" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = (known after apply)
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "solidarytech-development-velero"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Service" = "velero"
+        }
+      + tags_all              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "velero"
+          + "Workload"    = "SolidaryTech"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.backup[0].aws_iam_role_policy.velero[0] will be created
+  + resource "aws_iam_role_policy" "velero" {
+      + id          = (known after apply)
+      + name        = "velero-backup"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.backup[0].aws_s3_bucket.velero will be created
+  + resource "aws_s3_bucket" "velero" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "solidarytech-development-velero-[ACCOUNT_REDACTED]-us-east-1"
+      + bucket_domain_name          = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = (known after apply)
+      + request_payer               = (known after apply)
+      + tags                        = {
+          + "Name"    = "solidarytech-development-velero-[ACCOUNT_REDACTED]-us-east-1"
+          + "Service" = "velero"
+        }
+      + tags_all                    = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-velero-[ACCOUNT_REDACTED]-us-east-1"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "velero"
+          + "Workload"    = "SolidaryTech"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.backup[0].aws_s3_bucket_lifecycle_configuration.velero will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "velero" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "backup-retention"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 7
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 30
+            }
+        }
+    }
+
+  # module.backup[0].aws_s3_bucket_ownership_controls.velero will be created
+  + resource "aws_s3_bucket_ownership_controls" "velero" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + rule {
+          + object_ownership = "BucketOwnerEnforced"
+        }
+    }
+
+  # module.backup[0].aws_s3_bucket_policy.velero will be created
+  + resource "aws_s3_bucket_policy" "velero" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + policy = (known after apply)
+    }
+
+  # module.backup[0].aws_s3_bucket_public_access_block.velero will be created
+  + resource "aws_s3_bucket_public_access_block" "velero" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # module.backup[0].aws_s3_bucket_server_side_encryption_configuration.velero will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "velero" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # module.backup[0].aws_s3_bucket_versioning.velero will be created
+  + resource "aws_s3_bucket_versioning" "velero" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # module.dynamodb.aws_dynamodb_table.volunteers will be created
+  + resource "aws_dynamodb_table" "volunteers" {
+      + arn                         = (known after apply)
+      + billing_mode                = "PAY_PER_REQUEST"
+      + deletion_protection_enabled = false
+      + hash_key                    = "volunteer_id"
+      + id                          = (known after apply)
+      + name                        = "solidarytech-development-volunteers"
+      + read_capacity               = (known after apply)
+      + stream_arn                  = (known after apply)
+      + stream_label                = (known after apply)
+      + stream_view_type            = (known after apply)
+      + tags                        = {
+          + "Service" = "volunteer-service"
+        }
+      + tags_all                    = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "volunteer-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + write_capacity              = (known after apply)
+
+      + attribute {
+          + name = "volunteer_id"
+          + type = "S"
+        }
+
+      + point_in_time_recovery {
+          + enabled                 = false
+          + recovery_period_in_days = (known after apply)
+        }
+
+      + server_side_encryption {
+          + enabled     = true
+          + kms_key_arn = (known after apply)
+        }
+
+      + ttl (known after apply)
+    }
+
+  # module.ecr[0].aws_ecr_lifecycle_policy.this["solidarytech-donation-service"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Remover imagens antigas além do limite definido"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 15
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "solidarytech-donation-service"
+    }
+
+  # module.ecr[0].aws_ecr_lifecycle_policy.this["solidarytech-ngo-service"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Remover imagens antigas além do limite definido"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 15
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "solidarytech-ngo-service"
+    }
+
+  # module.ecr[0].aws_ecr_lifecycle_policy.this["solidarytech-volunteer-service"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Remover imagens antigas além do limite definido"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 15
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "solidarytech-volunteer-service"
+    }
+
+  # module.ecr[0].aws_ecr_repository.this["solidarytech-donation-service"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = false
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "solidarytech-donation-service"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags                 = {
+          + "Service" = "solidarytech-donation-service"
+        }
+      + tags_all             = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "solidarytech-donation-service"
+          + "Workload"    = "SolidaryTech"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # module.ecr[0].aws_ecr_repository.this["solidarytech-ngo-service"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = false
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "solidarytech-ngo-service"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags                 = {
+          + "Service" = "solidarytech-ngo-service"
+        }
+      + tags_all             = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "solidarytech-ngo-service"
+          + "Workload"    = "SolidaryTech"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # module.ecr[0].aws_ecr_repository.this["solidarytech-volunteer-service"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = false
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "solidarytech-volunteer-service"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags                 = {
+          + "Service" = "solidarytech-volunteer-service"
+        }
+      + tags_all             = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "solidarytech-volunteer-service"
+          + "Workload"    = "SolidaryTech"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # module.eks[0].data.tls_certificate.oidc will be read during apply
+  # (config refers to values not yet known)
+ <= data "tls_certificate" "oidc" {
+      + certificates = (known after apply)
+      + id           = (known after apply)
+      + url          = (known after apply)
+    }
+
+  # module.eks[0].aws_eks_access_entry.administrators["arn:aws:iam::[ACCOUNT_REDACTED]:role/voclabs"] will be created
+  + resource "aws_eks_access_entry" "administrators" {
+      + access_entry_arn  = (known after apply)
+      + cluster_name      = "solidarytech-development-eks"
+      + created_at        = (known after apply)
+      + id                = (known after apply)
+      + kubernetes_groups = (known after apply)
+      + modified_at       = (known after apply)
+      + principal_arn     = "arn:aws:iam::[ACCOUNT_REDACTED]:role/voclabs"
+      + tags_all          = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + type              = "STANDARD"
+      + user_name         = (known after apply)
+    }
+
+  # module.eks[0].aws_eks_access_policy_association.administrators["arn:aws:iam::[ACCOUNT_REDACTED]:role/voclabs"] will be created
+  + resource "aws_eks_access_policy_association" "administrators" {
+      + associated_at = (known after apply)
+      + cluster_name  = "solidarytech-development-eks"
+      + id            = (known after apply)
+      + modified_at   = (known after apply)
+      + policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+      + principal_arn = "arn:aws:iam::[ACCOUNT_REDACTED]:role/voclabs"
+
+      + access_scope {
+          + type = "cluster"
+        }
+    }
+
+  # module.eks[0].aws_eks_cluster.this will be created
+  + resource "aws_eks_cluster" "this" {
+      + arn                           = (known after apply)
+      + bootstrap_self_managed_addons = true
+      + certificate_authority         = (known after apply)
+      + cluster_id                    = (known after apply)
+      + created_at                    = (known after apply)
+      + endpoint                      = (known after apply)
+      + id                            = (known after apply)
+      + identity                      = (known after apply)
+      + name                          = "solidarytech-development-eks"
+      + platform_version              = (known after apply)
+      + role_arn                      = (known after apply)
+      + status                        = (known after apply)
+      + tags_all                      = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + version                       = "1.34"
+
+      + access_config {
+          + authentication_mode                         = "API_AND_CONFIG_MAP"
+          + bootstrap_cluster_creator_admin_permissions = false
+        }
+
+      + encryption_config {
+          + resources = [
+              + "secrets",
+            ]
+
+          + provider {
+              + key_arn = (known after apply)
+            }
+        }
+
+      + kubernetes_network_config {
+          + ip_family         = "ipv4"
+          + service_ipv4_cidr = (known after apply)
+          + service_ipv6_cidr = (known after apply)
+
+          + elastic_load_balancing (known after apply)
+        }
+
+      + upgrade_policy (known after apply)
+
+      + vpc_config {
+          + cluster_security_group_id = (known after apply)
+          + endpoint_private_access   = true
+          + endpoint_public_access    = true
+          + public_access_cidrs       = [
+              + "[ADMIN_CIDR_REDACTED]",
+            ]
+          + subnet_ids                = (known after apply)
+          + vpc_id                    = (known after apply)
+        }
+    }
+
+  # module.eks[0].aws_eks_node_group.this will be created
+  + resource "aws_eks_node_group" "this" {
+      + ami_type               = "AL2023_x86_64_STANDARD"
+      + arn                    = (known after apply)
+      + capacity_type          = "ON_DEMAND"
+      + cluster_name           = "solidarytech-development-eks"
+      + disk_size              = (known after apply)
+      + id                     = (known after apply)
+      + instance_types         = [
+          + "t3.medium",
+        ]
+      + labels                 = {
+          + "environment" = "development"
+          + "workload"    = "solidarytech"
+        }
+      + node_group_name        = "solidarytech-development-eks-primary"
+      + node_group_name_prefix = (known after apply)
+      + node_role_arn          = (known after apply)
+      + release_version        = (known after apply)
+      + resources              = (known after apply)
+      + status                 = (known after apply)
+      + subnet_ids             = (known after apply)
+      + tags                   = {
+          + "Name" = "solidarytech-development-eks-primary"
+        }
+      + tags_all               = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-eks-primary"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + version                = (known after apply)
+
+      + launch_template {
+          + id      = (known after apply)
+          + name    = (known after apply)
+          + version = (known after apply)
+        }
+
+      + node_repair_config (known after apply)
+
+      + scaling_config {
+          + desired_size = 2
+          + max_size     = 3
+          + min_size     = 2
+        }
+
+      + update_config {
+          + max_unavailable = 1
+        }
+    }
+
+  # module.eks[0].aws_iam_openid_connect_provider.eks will be created
+  + resource "aws_iam_openid_connect_provider" "eks" {
+      + arn             = (known after apply)
+      + client_id_list  = [
+          + "sts.amazonaws.com",
+        ]
+      + id              = (known after apply)
+      + tags            = {
+          + "Name" = "solidarytech-development-eks-oidc"
+        }
+      + tags_all        = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-eks-oidc"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + thumbprint_list = (known after apply)
+      + url             = (known after apply)
+    }
+
+  # module.eks[0].aws_iam_role.cluster[0] will be created
+  + resource "aws_iam_role" "cluster" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "eks.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "solidarytech-development-eks-cluster"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.eks[0].aws_iam_role.nodes[0] will be created
+  + resource "aws_iam_role" "nodes" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ec2.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "solidarytech-development-eks-nodes"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.eks[0].aws_iam_role_policy_attachment.cluster[0] will be created
+  + resource "aws_iam_role_policy_attachment" "cluster" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+      + role       = "solidarytech-development-eks-cluster"
+    }
+
+  # module.eks[0].aws_iam_role_policy_attachment.nodes["arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"] will be created
+  + resource "aws_iam_role_policy_attachment" "nodes" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+      + role       = "solidarytech-development-eks-nodes"
+    }
+
+  # module.eks[0].aws_iam_role_policy_attachment.nodes["arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"] will be created
+  + resource "aws_iam_role_policy_attachment" "nodes" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+      + role       = "solidarytech-development-eks-nodes"
+    }
+
+  # module.eks[0].aws_iam_role_policy_attachment.nodes["arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"] will be created
+  + resource "aws_iam_role_policy_attachment" "nodes" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
+      + role       = "solidarytech-development-eks-nodes"
+    }
+
+  # module.eks[0].aws_kms_alias.eks_secrets will be created
+  + resource "aws_kms_alias" "eks_secrets" {
+      + arn            = (known after apply)
+      + id             = (known after apply)
+      + name           = "alias/solidarytech-development-eks-secrets"
+      + name_prefix    = (known after apply)
+      + target_key_arn = (known after apply)
+      + target_key_id  = (known after apply)
+    }
+
+  # module.eks[0].aws_kms_key.eks_secrets will be created
+  + resource "aws_kms_key" "eks_secrets" {
+      + arn                                = (known after apply)
+      + bypass_policy_lockout_safety_check = false
+      + customer_master_key_spec           = "SYMMETRIC_DEFAULT"
+      + deletion_window_in_days            = 30
+      + description                        = "Criptografia de secrets do cluster solidarytech-development-eks"
+      + enable_key_rotation                = true
+      + id                                 = (known after apply)
+      + is_enabled                         = true
+      + key_id                             = (known after apply)
+      + key_usage                          = "ENCRYPT_DECRYPT"
+      + multi_region                       = (known after apply)
+      + policy                             = (known after apply)
+      + rotation_period_in_days            = (known after apply)
+      + tags                               = {
+          + "Name" = "solidarytech-development-eks-secrets"
+        }
+      + tags_all                           = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-eks-secrets"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.eks[0].aws_launch_template.nodes will be created
+  + resource "aws_launch_template" "nodes" {
+      + arn                    = (known after apply)
+      + default_version        = (known after apply)
+      + id                     = (known after apply)
+      + latest_version         = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "solidarytech-development-eks-nodes-"
+      + tags_all               = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + update_default_version = true
+      + vpc_security_group_ids = (known after apply)
+
+      + block_device_mappings {
+          + device_name = "/dev/xvda"
+
+          + ebs {
+              + delete_on_termination      = "true"
+              + encrypted                  = "true"
+              + iops                       = (known after apply)
+              + throughput                 = (known after apply)
+              + volume_initialization_rate = (known after apply)
+              + volume_size                = 40
+              + volume_type                = "gp3"
+            }
+        }
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = (known after apply)
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + tag_specifications {
+          + resource_type = "instance"
+          + tags          = {
+              + "Name" = "solidarytech-development-eks-node"
+            }
+        }
+      + tag_specifications {
+          + resource_type = "volume"
+          + tags          = {
+              + "Name" = "solidarytech-development-eks-node"
+            }
+        }
+    }
+
+  # module.eks[0].aws_security_group.workloads will be created
+  + resource "aws_security_group" "workloads" {
+      + arn                    = (known after apply)
+      + description            = "Identidade de rede dos workloads do EKS"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "solidarytech-development-eks-workloads-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "solidarytech-development-eks-workloads"
+        }
+      + tags_all               = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-eks-workloads"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.eks[0].aws_vpc_security_group_egress_rule.workloads will be created
+  + resource "aws_vpc_security_group_egress_rule" "workloads" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Saida dos workloads; restringir com endpoints na evolucao"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.iam[0].data.aws_iam_policy_document.donation will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "donation" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "sqs:SendMessage",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "PublishDonationEvents"
+        }
+      + statement {
+          + actions   = [
+              + "secretsmanager:GetSecretValue",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ReadDonationDatabaseSecret"
+        }
+    }
+
+  # module.iam[0].data.aws_iam_policy_document.ngo will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "ngo" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "secretsmanager:GetSecretValue",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ReadNgoDatabaseSecret"
+        }
+    }
+
+  # module.iam[0].data.aws_iam_policy_document.volunteer will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "volunteer" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "dynamodb:DescribeTable",
+              + "dynamodb:PutItem",
+              + "dynamodb:Scan",
+            ]
+          + effect    = "Allow"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "UseVolunteerTable"
+        }
+    }
+
+  # module.iam[0].data.aws_iam_policy_document.workload_assume_role["donation"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "workload_assume_role" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions = [
+              + "sts:AssumeRoleWithWebIdentity",
+            ]
+          + effect  = "Allow"
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "sts.amazonaws.com",
+                ]
+              + variable = (known after apply)
+            }
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "system:serviceaccount:solidarytech:donation-service",
+                ]
+              + variable = (known after apply)
+            }
+
+          + principals {
+              + identifiers = [
+                  + (known after apply),
+                ]
+              + type        = "Federated"
+            }
+        }
+    }
+
+  # module.iam[0].data.aws_iam_policy_document.workload_assume_role["ngo"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "workload_assume_role" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions = [
+              + "sts:AssumeRoleWithWebIdentity",
+            ]
+          + effect  = "Allow"
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "sts.amazonaws.com",
+                ]
+              + variable = (known after apply)
+            }
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "system:serviceaccount:solidarytech:ngo-service",
+                ]
+              + variable = (known after apply)
+            }
+
+          + principals {
+              + identifiers = [
+                  + (known after apply),
+                ]
+              + type        = "Federated"
+            }
+        }
+    }
+
+  # module.iam[0].data.aws_iam_policy_document.workload_assume_role["volunteer"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "workload_assume_role" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions = [
+              + "sts:AssumeRoleWithWebIdentity",
+            ]
+          + effect  = "Allow"
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "sts.amazonaws.com",
+                ]
+              + variable = (known after apply)
+            }
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "system:serviceaccount:solidarytech:volunteer-service",
+                ]
+              + variable = (known after apply)
+            }
+
+          + principals {
+              + identifiers = [
+                  + (known after apply),
+                ]
+              + type        = "Federated"
+            }
+        }
+    }
+
+  # module.iam[0].aws_iam_role.workload["donation"] will be created
+  + resource "aws_iam_role" "workload" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = (known after apply)
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "solidarytech-development-workload-donation"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Service" = "donation-service"
+        }
+      + tags_all              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "donation-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam[0].aws_iam_role.workload["ngo"] will be created
+  + resource "aws_iam_role" "workload" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = (known after apply)
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "solidarytech-development-workload-ngo"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Service" = "ngo-service"
+        }
+      + tags_all              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "ngo-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam[0].aws_iam_role.workload["volunteer"] will be created
+  + resource "aws_iam_role" "workload" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = (known after apply)
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "solidarytech-development-workload-volunteer"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Service" = "volunteer-service"
+        }
+      + tags_all              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "volunteer-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam[0].aws_iam_role_policy.donation["donation"] will be created
+  + resource "aws_iam_role_policy" "donation" {
+      + id          = (known after apply)
+      + name        = "donation-runtime"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.iam[0].aws_iam_role_policy.ngo["ngo"] will be created
+  + resource "aws_iam_role_policy" "ngo" {
+      + id          = (known after apply)
+      + name        = "ngo-runtime"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.iam[0].aws_iam_role_policy.volunteer["volunteer"] will be created
+  + resource "aws_iam_role_policy" "volunteer" {
+      + id          = (known after apply)
+      + name        = "volunteer-runtime"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.networking.aws_eip.nat[0] will be created
+  + resource "aws_eip" "nat" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + tags                 = {
+          + "Name" = "solidarytech-development-nat-us-east-1a"
+        }
+      + tags_all             = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-nat-us-east-1a"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc                  = (known after apply)
+    }
+
+  # module.networking.aws_internet_gateway.this will be created
+  + resource "aws_internet_gateway" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + tags     = {
+          + "Name" = "solidarytech-development-igw"
+        }
+      + tags_all = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-igw"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # module.networking.aws_nat_gateway.this[0] will be created
+  + resource "aws_nat_gateway" "this" {
+      + allocation_id                      = (known after apply)
+      + association_id                     = (known after apply)
+      + connectivity_type                  = "public"
+      + id                                 = (known after apply)
+      + network_interface_id               = (known after apply)
+      + private_ip                         = (known after apply)
+      + public_ip                          = (known after apply)
+      + secondary_private_ip_address_count = (known after apply)
+      + secondary_private_ip_addresses     = (known after apply)
+      + subnet_id                          = (known after apply)
+      + tags                               = {
+          + "Name" = "solidarytech-development-nat-us-east-1a"
+        }
+      + tags_all                           = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-nat-us-east-1a"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.networking.aws_route.private_internet["0"] will be created
+  + resource "aws_route" "private_internet" {
+      + destination_cidr_block = "0.0.0.0/0"
+      + id                     = (known after apply)
+      + instance_id            = (known after apply)
+      + instance_owner_id      = (known after apply)
+      + nat_gateway_id         = (known after apply)
+      + network_interface_id   = (known after apply)
+      + origin                 = (known after apply)
+      + route_table_id         = (known after apply)
+      + state                  = (known after apply)
+    }
+
+  # module.networking.aws_route.private_internet["1"] will be created
+  + resource "aws_route" "private_internet" {
+      + destination_cidr_block = "0.0.0.0/0"
+      + id                     = (known after apply)
+      + instance_id            = (known after apply)
+      + instance_owner_id      = (known after apply)
+      + nat_gateway_id         = (known after apply)
+      + network_interface_id   = (known after apply)
+      + origin                 = (known after apply)
+      + route_table_id         = (known after apply)
+      + state                  = (known after apply)
+    }
+
+  # module.networking.aws_route.public_internet will be created
+  + resource "aws_route" "public_internet" {
+      + destination_cidr_block = "0.0.0.0/0"
+      + gateway_id             = (known after apply)
+      + id                     = (known after apply)
+      + instance_id            = (known after apply)
+      + instance_owner_id      = (known after apply)
+      + network_interface_id   = (known after apply)
+      + origin                 = (known after apply)
+      + route_table_id         = (known after apply)
+      + state                  = (known after apply)
+    }
+
+  # module.networking.aws_route_table.private["0"] will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "solidarytech-development-private-us-east-1a"
+        }
+      + tags_all         = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-private-us-east-1a"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.aws_route_table.private["1"] will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "solidarytech-development-private-us-east-1b"
+        }
+      + tags_all         = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-private-us-east-1b"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "solidarytech-development-public"
+        }
+      + tags_all         = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-public"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.aws_route_table_association.private["0"] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.aws_route_table_association.private["1"] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.aws_route_table_association.public["0"] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.aws_route_table_association.public["1"] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.aws_subnet.private["0"] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.10.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name"                                               = "solidarytech-development-private-us-east-1a"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/internal-elb"                    = "1"
+        }
+      + tags_all                                       = {
+          + "CostCenter"                                         = "NGO-Core"
+          + "Environment"                                        = "development"
+          + "ManagedBy"                                          = "Terraform"
+          + "Name"                                               = "solidarytech-development-private-us-east-1a"
+          + "Owner"                                              = "Postech-Team"
+          + "Project"                                            = "SolidaryTech"
+          + "Workload"                                           = "SolidaryTech"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/internal-elb"                    = "1"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.aws_subnet.private["1"] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.11.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name"                                               = "solidarytech-development-private-us-east-1b"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/internal-elb"                    = "1"
+        }
+      + tags_all                                       = {
+          + "CostCenter"                                         = "NGO-Core"
+          + "Environment"                                        = "development"
+          + "ManagedBy"                                          = "Terraform"
+          + "Name"                                               = "solidarytech-development-private-us-east-1b"
+          + "Owner"                                              = "Postech-Team"
+          + "Project"                                            = "SolidaryTech"
+          + "Workload"                                           = "SolidaryTech"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/internal-elb"                    = "1"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.aws_subnet.public["0"] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.0.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = true
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name"                                               = "solidarytech-development-public-us-east-1a"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/elb"                             = "1"
+        }
+      + tags_all                                       = {
+          + "CostCenter"                                         = "NGO-Core"
+          + "Environment"                                        = "development"
+          + "ManagedBy"                                          = "Terraform"
+          + "Name"                                               = "solidarytech-development-public-us-east-1a"
+          + "Owner"                                              = "Postech-Team"
+          + "Project"                                            = "SolidaryTech"
+          + "Workload"                                           = "SolidaryTech"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/elb"                             = "1"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.aws_subnet.public["1"] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = true
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name"                                               = "solidarytech-development-public-us-east-1b"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/elb"                             = "1"
+        }
+      + tags_all                                       = {
+          + "CostCenter"                                         = "NGO-Core"
+          + "Environment"                                        = "development"
+          + "ManagedBy"                                          = "Terraform"
+          + "Name"                                               = "solidarytech-development-public-us-east-1b"
+          + "Owner"                                              = "Postech-Team"
+          + "Project"                                            = "SolidaryTech"
+          + "Workload"                                           = "SolidaryTech"
+          + "kubernetes.io/cluster/solidarytech-development-eks" = "shared"
+          + "kubernetes.io/role/elb"                             = "1"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.aws_vpc.this will be created
+  + resource "aws_vpc" "this" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.20.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + owner_id                             = (known after apply)
+      + tags                                 = {
+          + "Name" = "solidarytech-development-vpc"
+        }
+      + tags_all                             = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-vpc"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.observability[0].aws_cloudwatch_log_group.services["donation-service"] will be created
+  + resource "aws_cloudwatch_log_group" "services" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/solidarytech/development/donation-service"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 7
+      + skip_destroy      = false
+      + tags              = {
+          + "Service" = "donation-service"
+        }
+      + tags_all          = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "donation-service"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.observability[0].aws_cloudwatch_log_group.services["ngo-service"] will be created
+  + resource "aws_cloudwatch_log_group" "services" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/solidarytech/development/ngo-service"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 7
+      + skip_destroy      = false
+      + tags              = {
+          + "Service" = "ngo-service"
+        }
+      + tags_all          = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "ngo-service"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.observability[0].aws_cloudwatch_log_group.services["volunteer-service"] will be created
+  + resource "aws_cloudwatch_log_group" "services" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/solidarytech/development/volunteer-service"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 7
+      + skip_destroy      = false
+      + tags              = {
+          + "Service" = "volunteer-service"
+        }
+      + tags_all          = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "volunteer-service"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.rds[0].aws_db_instance.this["donation"] will be created
+  + resource "aws_db_instance" "this" {
+      + address                               = (known after apply)
+      + allocated_storage                     = 20
+      + apply_immediately                     = false
+      + arn                                   = (known after apply)
+      + auto_minor_version_upgrade            = true
+      + availability_zone                     = (known after apply)
+      + backup_retention_period               = 7
+      + backup_target                         = (known after apply)
+      + backup_window                         = "03:00-04:00"
+      + ca_cert_identifier                    = (known after apply)
+      + character_set_name                    = (known after apply)
+      + copy_tags_to_snapshot                 = true
+      + database_insights_mode                = (known after apply)
+      + db_name                               = "donationdb"
+      + db_subnet_group_name                  = "solidarytech-development-postgresql"
+      + dedicated_log_volume                  = false
+      + delete_automated_backups              = true
+      + deletion_protection                   = false
+      + domain_fqdn                           = (known after apply)
+      + enabled_cloudwatch_logs_exports       = [
+          + "postgresql",
+        ]
+      + endpoint                              = (known after apply)
+      + engine                                = "postgres"
+      + engine_lifecycle_support              = (known after apply)
+      + engine_version                        = "16.9"
+      + engine_version_actual                 = (known after apply)
+      + hosted_zone_id                        = (known after apply)
+      + id                                    = (known after apply)
+      + identifier                            = "solidarytech-development-donation"
+      + identifier_prefix                     = (known after apply)
+      + instance_class                        = "db.t4g.micro"
+      + iops                                  = (known after apply)
+      + kms_key_id                            = (known after apply)
+      + latest_restorable_time                = (known after apply)
+      + license_model                         = (known after apply)
+      + listener_endpoint                     = (known after apply)
+      + maintenance_window                    = "sun:04:30-sun:05:30"
+      + manage_master_user_password           = true
+      + master_user_secret                    = (known after apply)
+      + master_user_secret_kms_key_id         = (known after apply)
+      + max_allocated_storage                 = 50
+      + monitoring_interval                   = 0
+      + monitoring_role_arn                   = (known after apply)
+      + multi_az                              = false
+      + nchar_character_set_name              = (known after apply)
+      + network_type                          = (known after apply)
+      + option_group_name                     = (known after apply)
+      + parameter_group_name                  = (known after apply)
+      + password_wo                           = (write-only attribute)
+      + performance_insights_enabled          = false
+      + performance_insights_kms_key_id       = (known after apply)
+      + performance_insights_retention_period = (known after apply)
+      + port                                  = 5432
+      + publicly_accessible                   = false
+      + replica_mode                          = (known after apply)
+      + replicas                              = (known after apply)
+      + resource_id                           = (known after apply)
+      + skip_final_snapshot                   = true
+      + snapshot_identifier                   = (known after apply)
+      + status                                = (known after apply)
+      + storage_encrypted                     = true
+      + storage_throughput                    = (known after apply)
+      + storage_type                          = "gp3"
+      + tags                                  = {
+          + "Name"    = "solidarytech-development-donation"
+          + "Service" = "donation-service"
+        }
+      + tags_all                              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-donation"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "donation-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + timezone                              = (known after apply)
+      + username                              = "donation_admin"
+      + vpc_security_group_ids                = (known after apply)
+    }
+
+  # module.rds[0].aws_db_instance.this["ngo"] will be created
+  + resource "aws_db_instance" "this" {
+      + address                               = (known after apply)
+      + allocated_storage                     = 20
+      + apply_immediately                     = false
+      + arn                                   = (known after apply)
+      + auto_minor_version_upgrade            = true
+      + availability_zone                     = (known after apply)
+      + backup_retention_period               = 7
+      + backup_target                         = (known after apply)
+      + backup_window                         = "03:00-04:00"
+      + ca_cert_identifier                    = (known after apply)
+      + character_set_name                    = (known after apply)
+      + copy_tags_to_snapshot                 = true
+      + database_insights_mode                = (known after apply)
+      + db_name                               = "ngodb"
+      + db_subnet_group_name                  = "solidarytech-development-postgresql"
+      + dedicated_log_volume                  = false
+      + delete_automated_backups              = true
+      + deletion_protection                   = false
+      + domain_fqdn                           = (known after apply)
+      + enabled_cloudwatch_logs_exports       = [
+          + "postgresql",
+        ]
+      + endpoint                              = (known after apply)
+      + engine                                = "postgres"
+      + engine_lifecycle_support              = (known after apply)
+      + engine_version                        = "16.9"
+      + engine_version_actual                 = (known after apply)
+      + hosted_zone_id                        = (known after apply)
+      + id                                    = (known after apply)
+      + identifier                            = "solidarytech-development-ngo"
+      + identifier_prefix                     = (known after apply)
+      + instance_class                        = "db.t4g.micro"
+      + iops                                  = (known after apply)
+      + kms_key_id                            = (known after apply)
+      + latest_restorable_time                = (known after apply)
+      + license_model                         = (known after apply)
+      + listener_endpoint                     = (known after apply)
+      + maintenance_window                    = "sun:04:30-sun:05:30"
+      + manage_master_user_password           = true
+      + master_user_secret                    = (known after apply)
+      + master_user_secret_kms_key_id         = (known after apply)
+      + max_allocated_storage                 = 50
+      + monitoring_interval                   = 0
+      + monitoring_role_arn                   = (known after apply)
+      + multi_az                              = false
+      + nchar_character_set_name              = (known after apply)
+      + network_type                          = (known after apply)
+      + option_group_name                     = (known after apply)
+      + parameter_group_name                  = (known after apply)
+      + password_wo                           = (write-only attribute)
+      + performance_insights_enabled          = false
+      + performance_insights_kms_key_id       = (known after apply)
+      + performance_insights_retention_period = (known after apply)
+      + port                                  = 5432
+      + publicly_accessible                   = false
+      + replica_mode                          = (known after apply)
+      + replicas                              = (known after apply)
+      + resource_id                           = (known after apply)
+      + skip_final_snapshot                   = true
+      + snapshot_identifier                   = (known after apply)
+      + status                                = (known after apply)
+      + storage_encrypted                     = true
+      + storage_throughput                    = (known after apply)
+      + storage_type                          = "gp3"
+      + tags                                  = {
+          + "Name"    = "solidarytech-development-ngo"
+          + "Service" = "ngo-service"
+        }
+      + tags_all                              = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-ngo"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Service"     = "ngo-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + timezone                              = (known after apply)
+      + username                              = "ngo_admin"
+      + vpc_security_group_ids                = (known after apply)
+    }
+
+  # module.rds[0].aws_db_subnet_group.this will be created
+  + resource "aws_db_subnet_group" "this" {
+      + arn                     = (known after apply)
+      + description             = "Managed by Terraform"
+      + id                      = (known after apply)
+      + name                    = "solidarytech-development-postgresql"
+      + name_prefix             = (known after apply)
+      + subnet_ids              = (known after apply)
+      + supported_network_types = (known after apply)
+      + tags                    = {
+          + "Name" = "solidarytech-development-postgresql"
+        }
+      + tags_all                = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-postgresql"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id                  = (known after apply)
+    }
+
+  # module.rds[0].aws_security_group.postgresql will be created
+  + resource "aws_security_group" "postgresql" {
+      + arn                    = (known after apply)
+      + description            = "Acesso privado aos bancos PostgreSQL da SolidaryTech"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "solidarytech-development-postgresql-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "solidarytech-development-postgresql"
+        }
+      + tags_all               = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "solidarytech-development-postgresql"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.rds[0].aws_vpc_security_group_egress_rule.postgresql will be created
+  + resource "aws_vpc_security_group_egress_rule" "postgresql" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Respostas para conexoes estabelecidas"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+    }
+
+  # module.rds[0].aws_vpc_security_group_ingress_rule.postgresql["eks_workloads"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "postgresql" {
+      + arn                          = (known after apply)
+      + description                  = "PostgreSQL a partir dos workloads EKS"
+      + from_port                    = 5432
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Workload"    = "SolidaryTech"
+        }
+      + to_port                      = 5432
+    }
+
+  # module.sqs.data.aws_iam_policy_document.secure_transport["dlq"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "secure_transport" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "sqs:*",
+            ]
+          + effect    = "Deny"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "DenyInsecureTransport"
+
+          + condition {
+              + test     = "Bool"
+              + values   = [
+                  + "false",
+                ]
+              + variable = "aws:SecureTransport"
+            }
+
+          + principals {
+              + identifiers = [
+                  + "*",
+                ]
+              + type        = "*"
+            }
+        }
+    }
+
+  # module.sqs.data.aws_iam_policy_document.secure_transport["donations"] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "secure_transport" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "sqs:*",
+            ]
+          + effect    = "Deny"
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "DenyInsecureTransport"
+
+          + condition {
+              + test     = "Bool"
+              + values   = [
+                  + "false",
+                ]
+              + variable = "aws:SecureTransport"
+            }
+
+          + principals {
+              + identifiers = [
+                  + "*",
+                ]
+              + type        = "*"
+            }
+        }
+    }
+
+  # module.sqs.aws_sqs_queue.dlq will be created
+  + resource "aws_sqs_queue" "dlq" {
+      + arn                               = (known after apply)
+      + content_based_deduplication       = false
+      + deduplication_scope               = (known after apply)
+      + delay_seconds                     = 0
+      + fifo_queue                        = false
+      + fifo_throughput_limit             = (known after apply)
+      + id                                = (known after apply)
+      + kms_data_key_reuse_period_seconds = 0
+      + max_message_size                  = 262144
+      + message_retention_seconds         = 1209600
+      + name                              = "solidarytech-development-donations-dlq"
+      + name_prefix                       = (known after apply)
+      + policy                            = (known after apply)
+      + receive_wait_time_seconds         = 0
+      + redrive_allow_policy              = (known after apply)
+      + redrive_policy                    = (known after apply)
+      + sqs_managed_sse_enabled           = true
+      + tags                              = {
+          + "Queue"   = "dead-letter"
+          + "Service" = "donation-service"
+        }
+      + tags_all                          = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Queue"       = "dead-letter"
+          + "Service"     = "donation-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + url                               = (known after apply)
+      + visibility_timeout_seconds        = 30
+    }
+
+  # module.sqs.aws_sqs_queue.donations will be created
+  + resource "aws_sqs_queue" "donations" {
+      + arn                               = (known after apply)
+      + content_based_deduplication       = false
+      + deduplication_scope               = (known after apply)
+      + delay_seconds                     = 0
+      + fifo_queue                        = false
+      + fifo_throughput_limit             = (known after apply)
+      + id                                = (known after apply)
+      + kms_data_key_reuse_period_seconds = 0
+      + max_message_size                  = 262144
+      + message_retention_seconds         = 345600
+      + name                              = "solidarytech-development-donations"
+      + name_prefix                       = (known after apply)
+      + policy                            = (known after apply)
+      + receive_wait_time_seconds         = 0
+      + redrive_allow_policy              = (known after apply)
+      + redrive_policy                    = (known after apply)
+      + sqs_managed_sse_enabled           = true
+      + tags                              = {
+          + "Queue"   = "primary"
+          + "Service" = "donation-service"
+        }
+      + tags_all                          = {
+          + "CostCenter"  = "NGO-Core"
+          + "Environment" = "development"
+          + "ManagedBy"   = "Terraform"
+          + "Owner"       = "Postech-Team"
+          + "Project"     = "SolidaryTech"
+          + "Queue"       = "primary"
+          + "Service"     = "donation-service"
+          + "Workload"    = "SolidaryTech"
+        }
+      + url                               = (known after apply)
+      + visibility_timeout_seconds        = 60
+    }
+
+  # module.sqs.aws_sqs_queue_policy.secure_transport["dlq"] will be created
+  + resource "aws_sqs_queue_policy" "secure_transport" {
+      + id        = (known after apply)
+      + policy    = (known after apply)
+      + queue_url = (known after apply)
+    }
+
+  # module.sqs.aws_sqs_queue_policy.secure_transport["donations"] will be created
+  + resource "aws_sqs_queue_policy" "secure_transport" {
+      + id        = (known after apply)
+      + policy    = (known after apply)
+      + queue_url = (known after apply)
+    }
+
+  # module.sqs.aws_sqs_queue_redrive_allow_policy.dlq will be created
+  + resource "aws_sqs_queue_redrive_allow_policy" "dlq" {
+      + id                   = (known after apply)
+      + queue_url            = (known after apply)
+      + redrive_allow_policy = (known after apply)
+    }
+
+Plan: 70 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + aws_region                             = "us-east-1"
+  + cloudwatch_log_group_names             = {
+      + donation-service  = "/solidarytech/development/donation-service"
+      + ngo-service       = "/solidarytech/development/ngo-service"
+      + volunteer-service = "/solidarytech/development/volunteer-service"
+    }
+  + dynamodb_table_arn                     = (known after apply)
+  + dynamodb_table_name                    = "solidarytech-development-volunteers"
+  + ecr_repository_urls                    = {
+      + solidarytech-donation-service  = (known after apply)
+      + solidarytech-ngo-service       = (known after apply)
+      + solidarytech-volunteer-service = (known after apply)
+    }
+  + eks_cluster_certificate_authority_data = (sensitive value)
+  + eks_cluster_endpoint                   = (known after apply)
+  + eks_cluster_name                       = "solidarytech-development-eks"
+  + eks_cluster_role_arn                   = (known after apply)
+  + eks_node_ami_type                      = "AL2023_x86_64_STANDARD"
+  + eks_node_group_name                    = "solidarytech-development-eks-primary"
+  + eks_node_role_arn                      = (known after apply)
+  + eks_oidc_provider_arn                  = (known after apply)
+  + eks_oidc_provider_url                  = (known after apply)
+  + kubeconfig_commands                    = [
+      + "aws eks update-kubeconfig --region us-east-1 --name solidarytech-development-eks",
+      + "kubectl config use-context arn:aws:eks:us-east-1:<AWS_ACCOUNT_ID>:cluster/solidarytech-development-eks",
+    ]
+  + nat_gateway_enabled                    = true
+  + nat_gateway_public_ip                  = (known after apply)
+  + private_subnet_ids                     = [
+      + (known after apply),
+      + (known after apply),
+    ]
+  + public_subnet_ids                      = [
+      + (known after apply),
+      + (known after apply),
+    ]
+  + rds_database_names                     = {
+      + donation = "donationdb"
+      + ngo      = "ngodb"
+    }
+  + rds_endpoints                          = (known after apply)
+  + rds_ports                              = {
+      + donation = 5432
+      + ngo      = 5432
+    }
+  + rds_secret_arns                        = (sensitive value)
+  + required_tags                          = {
+      + CostCenter  = "NGO-Core"
+      + Environment = "development"
+      + ManagedBy   = "Terraform"
+      + Owner       = "Postech-Team"
+      + Project     = "SolidaryTech"
+      + Workload    = "SolidaryTech"
+    }
+  + service_account_role_arns              = (known after apply)
+  + sqs_dlq_arn                            = (known after apply)
+  + sqs_queue_arn                          = (known after apply)
+  + sqs_queue_url                          = (known after apply)
+  + velero_bucket_arn                      = (known after apply)
+  + velero_bucket_name                     = (known after apply)
+  + velero_role_arn                        = (known after apply)
+  + vpc_id                                 = (known after apply)

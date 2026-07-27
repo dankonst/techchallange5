@@ -1,0 +1,76 @@
+Fase 3B-2 - resultados de validação
+Data: 2026-07-26
+Ambiente: development
+Região: us-east-1
+
+CHECKPOINT
+- branch: main
+- commit inicial: dcb0795f0bfa2ce71b5ff0c4fdae7627e4d52ec3
+- backend: local implícito
+- tfstate de recursos antes do plan: ausente
+- arquivo de plano antes do plan: ausente
+- terraform.tfvars: ignorado
+- development.tfplan: ignorado
+- credenciais versionadas: zero
+- sujeira inicial preservada: linha vazia adicional em .gitignore
+
+AWS
+- aws --version: exit 0
+- aws configure list: exit 0; valores sensíveis não registrados
+- aws sts get-caller-identity: exit 0
+- account: parcialmente mascarada
+- principal: assumed-role/voclabs; sessão redigida
+- session token: presente; valor não registrado
+- consultas EKS, EC2, RDS, IAM, SSM e Service Quotas: concluídas
+- AccessDenied: iam:GetPolicy nas 3 policies customizadas da LabRole
+- AccessDenied: iam:GetRole na role voclabs por explicit deny
+
+COMPATIBILIDADE
+- EKS 1.34: disponível, STANDARD_SUPPORT
+- AL2023_x86_64_STANDARD: parâmetro EKS otimizado disponível
+- t3.medium: disponível em 5 AZs
+- t3.large: disponível em 5 AZs
+- PostgreSQL 16.3: indisponível
+- PostgreSQL selecionado: 16.9
+- db.t4g.micro + PostgreSQL 16.9: disponível em 5 AZs
+- IP administrativo: IPv4 público único validado e convertido para /32
+- valor do IP: não registrado
+
+TERRAFORM PRÉ-PLAN
+- terraform fmt -recursive -check inicial: exit 3 apenas no tfvars local
+- terraform fmt terraform.tfvars: exit 0
+- terraform fmt -recursive -check final: exit 0
+- terraform init -reconfigure: exit 0
+- terraform validate inicial: exit 0
+- terraform providers: exit 0
+- backend S3 solicitado: não
+- tfstate de recursos após init: ausente
+
+PLAN
+- primeira tentativa: falhou por for_each com chave desconhecida na regra RDS
+- correção: mapa com chave estática eks_workloads e SG como valor desconhecido
+- terraform fmt após correção: exit 0
+- terraform validate após correção: exit 0
+- repetição justificada do plan: exit 0
+- resultado: 70 to add, 0 to change, 0 to destroy
+- terraform show -no-color: exit 0
+- texto sanitizado: conta, sessão, IP e username removidos
+- sensitive values: permaneceram mascarados pelo Terraform
+
+SEGURANÇA
+- RDS público: não
+- ingresso PostgreSQL 0.0.0.0/0: zero
+- endpoint EKS público: sim, limitado a um /32 redigido
+- endpoint EKS privado: sim
+- bloqueio público S3: completo
+- scan/lifecycle ECR: confirmado nos 3 repositórios
+- DynamoDB: PAY_PER_REQUEST
+- tags FinOps: presentes nos recursos compatíveis
+
+EFEITOS
+- terraform apply: não executado
+- terraform destroy: não executado
+- bootstrap: não executado
+- comandos AWS mutáveis: zero
+- recursos AWS criados, alterados ou removidos: zero
+- terraform.tfstate de recursos: ausente

@@ -127,9 +127,9 @@ module "rds" {
   name_prefix = local.name_prefix
   vpc_id      = module.networking.vpc_id
   subnet_ids  = module.networking.private_subnet_ids
-  allowed_security_group_ids = var.enable_eks ? toset([
-    module.eks[0].workload_security_group_id,
-  ]) : toset([])
+  allowed_security_group_ids = var.enable_eks ? {
+    eks_workloads = module.eks[0].workload_security_group_id
+  } : {}
 
   databases                    = local.enabled_databases
   engine_version               = var.postgres_engine_version

@@ -40,6 +40,9 @@ novas. Qualquer mudança deve atualizar este documento e a arquitetura.
 | D33 | Reutilização opcional de roles existentes | ARNs preexistentes podem evitar CreateRole bloqueado, mas não são alterados nem selecionados automaticamente e reduzem isolamento. | Aceita |
 | D34 | RDS desligável por domínio | NGO e Donation permanecem separados, porém cada instância pode ser desabilitada se uma quota acadêmica exigir. | Aceita |
 | D35 | Preflight online fail-safe | Token inválido encerra consultas AWS subsequentes; resultados regionais e da LabRole permanecem pendentes em vez de serem presumidos. | Aceita |
+| D36 | PostgreSQL 16.9 no RDS de development | PostgreSQL 16.3 não é oferecido em `us-east-1`; 16.9 é a menor versão 16.x retornada e foi confirmada com `db.t4g.micro`. A imagem Docker local 16.3 permanece independente. | Aceita |
+| D37 | Roles dedicadas no primeiro plano autenticado | A trust da LabRole aceita EKS e EC2, mas policies customizadas e permissões do executor não são legíveis. Reutilização permanece hipótese até um bloqueio real e análise específica. | Aceita |
+| D38 | Chaves estáticas em `for_each` com valores pós-apply | Regras RDS usam um mapa com chave estática e Security Group EKS como valor, permitindo planejar dependências ainda desconhecidas sem `-target`. | Aceita |
 
 ## Governança
 

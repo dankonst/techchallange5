@@ -20,8 +20,8 @@ variable "subnet_ids" {
 
 variable "allowed_security_group_ids" {
   description = "Security groups autorizados a acessar PostgreSQL."
-  type        = set(string)
-  default     = []
+  type        = map(string)
+  default     = {}
 }
 
 variable "databases" {

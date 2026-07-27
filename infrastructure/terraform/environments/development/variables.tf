@@ -226,7 +226,7 @@ variable "enable_donation_rds" {
 variable "postgres_engine_version" {
   description = "Versão do PostgreSQL no RDS."
   type        = string
-  default     = "16.3"
+  default     = "16.9"
 }
 
 variable "rds_instance_class" {
