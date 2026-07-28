@@ -1,6 +1,6 @@
 # SolidaryTech
 
-## Relatório final do Hackathon — Fase 5
+## Tech Challenge 5
 
 Pós-Tech FIAP<br>
 Cloud Architecture<br>
@@ -8,7 +8,7 @@ Cloud Architecture<br>
 
 ---
 
-## 1. Capa
+## 1. Relatório final do Hackathon — Fase 5
 
 **Projeto:** SolidaryTech<br>
 **Tema:** Plataforma de doações, ONGs e voluntariado<br>
