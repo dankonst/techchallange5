@@ -1,13 +1,13 @@
-Final validation
+Final validation and repository consolidation
 Date: 2026-07-28
 
 Local contingency:
 - Docker Desktop: running
 - kind container: solidarytech-local-control-plane running
-- local cluster was not stopped during the AWS migration
+- local cluster was not stopped during cleanup or AWS validation
 
 AWS infrastructure:
-- Terraform development final plan: No changes
+- Terraform development final plan: No changes, exit code 0
 - EKS: ACTIVE, Kubernetes 1.34
 - managed node group: ACTIVE
 - EKS nodes: 2 Ready
@@ -32,7 +32,7 @@ GitOps:
 - ArgoCD version: 3.4.2
 - Application: solidarytech-aws
 - repository path: gitops/overlays/development
-- runtime checkpoint revision: b4144bc
+- revision observed before the cleanup commit: 61798bf
 - sync: Synced
 - health: Healthy
 - operation: Succeeded
@@ -45,39 +45,58 @@ Applications:
 - Donation event on SQS: PASS
 - Volunteer health, create and query: PASS
 - Volunteer direct DynamoDB read: PASS
+- current workload pods: Running, 0 restarts
 
 Observability:
 - kube-prometheus-stack: 86.0.0 deployed
-- Prometheus target donation-service: up
+- Prometheus: 1/1 Ready
+- Prometheus target donation-service: 1 up
 - SLO rules loaded: 2
+- Grafana: 1/1 Ready
 - Grafana database: ok
 - Dashboard ConfigMap: solidarytech-donation-dashboard
 
 Repository/static checks:
-- Markdown internal links: pass
-- JSON parse: pass
-- tracked YAML parse/lint: pass
+- Markdown: 47 files, 31 internal links, 0 broken
+- JSON: 1 valid file
+- YAML: 32 valid files
 - actionlint 1.7.7: pass
-- base/local/development/observability Kustomize render: pass
-- Kubernetes server-side dry-run: pass
-- PowerShell parser: pass
-- Python compile validation: pass
+- Kustomize base/local/development/observability: 14/33/16/3 resources, pass
+- Kubernetes development and observability server-side dry-run: pass
+- PowerShell parser: 6/6 pass
+- Shell syntax: 4/4 pass
+- Python in-memory compile: 4/4 pass
 - go test: pass (no test files)
 - go vet: pass
 - Terraform fmt check: pass
 - Terraform validate bootstrap/development/production: pass
+- exact active-secret/account/admin-IP audit: 0 matches
+- local absolute path and internal-generation-term audit: 0 matches
 - Terraform production/bootstrap/destroy: not executed
 
+Repository cleanup:
+- internal orientation file removed
+- redundant and unused .gitkeep placeholders removed
+- stale unreferenced DOCX removed
+- unused OpenTelemetry scaffold removed
+- older duplicate AWS smoke output removed
+- real AWS evidence and local contingency evidence preserved
+
 Report:
-- docs/FINAL_REPORT.md: updated for the AWS execution
-- docs/FINAL_REPORT.pdf: regenerated
+- docs/FINAL_REPORT.md: Amazon EKS declared as final proven environment
+- docs/FINAL_REPORT.pdf: regenerated from the current Markdown
 - PDF signature: valid
-- pages: 9
+- pages: 7
+- tables: 5
+- images: 1
+- visual inspection: no empty pages, clipping or content outside margins
+- local file links in print HTML: 0
 
 Declared pending work:
 - GitHub Actions remote execution
 - distributed tracing
 - Velero installation and restore
 - real failover and secondary region
+- Terraform production and bootstrap execution
 - authorized removal of the stale academic access entry
-- video recording
+- video link

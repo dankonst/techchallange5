@@ -10,7 +10,8 @@ Arquivos:
 - `iam-academy-exception.md`: roles reutilizadas e exceção sem IRSA;
 - `gitops-summary.md`: imagens ECR, ArgoCD, Deployments e Secrets referenciados;
 - `observability-summary.md`: Prometheus, Grafana, dashboard, SLI e SLO;
-- `smoke-test-*.txt`: fluxo funcional no EKS e leituras diretas de SQS/DynamoDB.
+- `smoke-test-20260728-002152.txt`: fluxo funcional final no EKS e leituras
+  diretas de SQS/DynamoDB.
 
 As evidências textuais são resumos dos comandos observados no terminal. Nenhum
 arquivo binário de plano, state, `terraform.tfvars`, kubeconfig ou Secret foi

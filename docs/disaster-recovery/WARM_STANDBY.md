@@ -55,7 +55,7 @@ ser definidos após medição.
 
 Ainda não comprovamos:
 
-- nenhum recurso AWS provisionado;
+- nenhum ambiente secundário AWS provisionado;
 - nenhum root/state secundário;
 - nenhuma replicação cross-region;
 - nenhum DNS/failover implementado;

@@ -14,7 +14,8 @@ Cloud Architecture<br>
 **Tema:** Plataforma de doações, ONGs e voluntariado<br>
 **Hot Path:** `donation-service`<br>
 **Região AWS principal:** `us-east-1`<br>
-**Ambientes demonstrados:** Docker Compose, kind e Amazon EKS
+**Ambiente final comprovado:** Amazon EKS<br>
+**Ambientes de desenvolvimento e contingência:** Docker Compose e kind
 
 ## 2. Integrantes, RMs e usernames
 
@@ -363,7 +364,8 @@ Não comprovamos:
 - distributed tracing com OpenTelemetry/Jaeger;
 - Velero, backup e restauração;
 - failover ativo-passivo;
-- restauração em região secundária.
+- ambiente secundário ou restauração cross-region;
+- execução dos roots Terraform de production e bootstrap.
 
 O bucket S3 existe, mas Velero não foi instalado. PCN, RTO e RPO são metas
 documentadas, não evidência de failover. Uma access entry `voclabs` de uma conta
@@ -385,4 +387,4 @@ permanecem explícitas.
 ## 20. Links do repositório e do vídeo
 
 - Repositório: [github.com/dankonst/techchallange5](https://github.com/dankonst/techchallange5)
-- Vídeo: ainda não publicado na data de consolidação deste relatório.
+- Vídeo: pendente.

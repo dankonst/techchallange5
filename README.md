@@ -32,11 +32,15 @@ O ambiente AWS validado contém VPC, sub-redes, NAT Gateway, três ECR, EKS,
 dois RDS PostgreSQL privados, SQS/DLQ, DynamoDB, S3 e CloudWatch. As imagens
 foram publicadas com a tag `aws-8988747`; a Application `solidarytech-aws`
 ficou `Synced`, `Healthy` e `Succeeded`; e o smoke test confirmou PostgreSQL,
-SQS e DynamoDB reais.
+SQS e DynamoDB reais. O plan final do Terraform retornou `No changes`.
 
 No AWS Academy, os nodes de development usam sub-redes públicas e os workloads
 Donation/Volunteer recebem credenciais temporárias por Secret Kubernetes. Essa
 é uma exceção acadêmica: production preserva nodes privados e IRSA.
+
+Permanecem pendentes a execução remota do workflow no GitHub, distributed
+tracing, Velero e o teste de restauração, failover real, ambiente secundário e
+a execução dos roots Terraform de production e bootstrap.
 
 ## Microsserviços
 
@@ -60,8 +64,9 @@ healthchecks e UID/GID 10001.
 - Prometheus e Grafana;
 - documentação de SRE, FinOps, ITSM, PCN e Disaster Recovery.
 
-OpenTelemetry/Jaeger e Velero ficaram preparados apenas como evolução. Não os
-implantamos nem apresentamos traces, backups ou restaurações como evidência.
+OpenTelemetry/Jaeger e Velero permanecem como evoluções documentadas. Não
+mantemos manifests incompletos nem apresentamos traces, backups ou
+restaurações como evidência.
 
 ## Execução com Docker Compose
 

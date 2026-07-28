@@ -88,8 +88,8 @@ executar o script novamente pode falhar pela unicidade de `email`.
 - Não há timeout explícito de consultas.
 - A imagem local executa Gunicorn validado como UID/GID 10001 e aguarda o
   healthcheck do PostgreSQL no Compose.
-- Kubernetes ainda exigirá probes com semântica de prontidão, limites,
-  graceful shutdown e política de conexão com o RDS.
+- O deployment Kubernetes atual possui probes e requests/limits. Readiness
+  dependente do RDS e graceful shutdown explícito continuam pendentes.
 
 ## donation-service
 
@@ -181,10 +181,10 @@ idempotência.
   evento; não há outbox, DLQ, retry explícito ou reconciliação.
 - Repetir um POST pode criar cobranças/doações duplicadas; não há chave nem
   contrato de idempotência.
-- Para Docker/Kubernetes serão necessários build multi-stage, imagem mínima e
-  não root, configuração segura, IAM por workload, timeouts, graceful
-  shutdown, probes dependentes do objetivo, limites, estratégia de migração e
-  mecanismo confiável de publicação de eventos.
+- Docker/Kubernetes usam build multi-stage, imagem mínima, execução non-root,
+  configuração externa, probes e limites. Timeouts, graceful shutdown,
+  readiness das dependências e publicação confiável de eventos continuam
+  pendentes.
 
 ## volunteer-service
 
@@ -264,9 +264,9 @@ com timestamp Unix representado como string.
 - Não há paginação da resposta de `Scan`.
 - O serviço depende de tabela, região e credenciais AWS válidas para operar,
   mas não verifica a dependência no health check.
-- Para Docker/Kubernetes serão necessários imagem e execução WSGI não root,
-  configuração segura, IAM por workload, probes, limites, graceful shutdown,
-  paginação e modelagem DynamoDB compatível com a consulta por ONG.
+- Docker/Kubernetes usam imagem e execução WSGI non-root, configuração externa,
+  probes e limites. Graceful shutdown, paginação e modelagem DynamoDB
+  compatível com a consulta por ONG continuam pendentes.
 
 ## Correções implementadas na Fase 2
 
@@ -285,7 +285,7 @@ com timestamp Unix representado como string.
 
 | Área | Evidência no código atual | Lacuna e impacto |
 |---|---|---|
-| Containerização | Três imagens versionadas, Go multi-stage, usuários não root e healthchecks foram validados. | Ainda faltam publicação no ECR, scan de segurança e políticas Kubernetes. |
+| Containerização | Três imagens versionadas, publicadas no ECR, com Go multi-stage, usuários non-root, healthchecks e políticas Kubernetes validadas. | O scan remoto do workflow no GitHub ainda não foi comprovado. |
 | Health checks | Todos expõem `/health` com resposta estática. | Nenhum verifica dependências; ainda é preciso definir separadamente o que caracteriza vida e prontidão. |
 | Readiness e liveness | Não existem endpoints ou semânticas separadas. | Uma única resposta 200 pode enviar tráfego a instâncias sem banco/SQS/DynamoDB utilizável. |
 | Logs estruturados | Python e Go escrevem texto simples. | Faltam JSON, campos estáveis, correlação, contexto da requisição e política para dados sensíveis. |
@@ -301,11 +301,11 @@ com timestamp Unix representado como string.
 | Falha no SQS | Publicação é uma goroutine best effort e o erro só é logado. | Uma doação pode ser confirmada sem evento; faltam outbox, retry, DLQ, alarme e reconciliação. |
 | Falha no DynamoDB | Exceções viram 500 genérico. | Faltam tratamento de throttling, timeout, retry observável, paginação e comportamento de degradação. |
 
-## Prioridades sugeridas para a próxima fase
+## Prioridades após a entrega
 
 1. Criar testes unitários mínimos antes de novas refatorações, priorizando
    idempotência e garantia de evento do `donation-service`.
-2. Modelar infraestrutura Terraform sem executar `apply` sem autorização.
-3. Preparar configuração Kubernetes com readiness/liveness reais, limites e
-   graceful shutdown.
+2. Evoluir a infraestrutura validada sem executar alterações fora de um plan
+   revisado e autorizado.
+3. Evoluir readiness para dependências reais e adicionar graceful shutdown.
 4. Adicionar scans de imagem e dependência no pipeline antes da publicação.

@@ -61,4 +61,6 @@ A captura real da mensagem está em
 `docs/evidence/00-aws-academy-blocker/aws-cleanup-blocker.png`. Preservamos a
 imagem sem edição.
 
-Declaração explícita: **nenhum recurso AWS foi provisionado nesta contingência**.
+Durante o bloqueio daquele Lab, nenhum recurso AWS foi provisionado. Um novo
+Lab foi disponibilizado posteriormente e a implantação AWS descrita na seção
+de retomada foi concluída.
