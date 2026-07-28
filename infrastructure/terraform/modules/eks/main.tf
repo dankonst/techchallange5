@@ -13,6 +13,7 @@ locals {
   create_node_role    = var.node_role_arn == null
   cluster_role_arn    = var.cluster_role_arn != null ? var.cluster_role_arn : aws_iam_role.cluster[0].arn
   node_role_arn       = var.node_role_arn != null ? var.node_role_arn : aws_iam_role.nodes[0].arn
+  node_subnet_ids     = var.node_subnet_ids != null ? var.node_subnet_ids : var.private_subnet_ids
 }
 
 data "aws_iam_policy_document" "eks_assume_role" {
@@ -197,7 +198,7 @@ resource "aws_eks_node_group" "this" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = "${var.cluster_name}-primary"
   node_role_arn   = local.node_role_arn
-  subnet_ids      = var.private_subnet_ids
+  subnet_ids      = local.node_subnet_ids
 
   capacity_type  = var.node_capacity_type
   instance_types = var.node_instance_types
@@ -251,13 +252,17 @@ resource "aws_eks_access_policy_association" "administrators" {
 }
 
 data "tls_certificate" "oidc" {
+  count = var.enable_oidc_provider ? 1 : 0
+
   url = aws_eks_cluster.this.identity[0].oidc[0].issuer
 }
 
 resource "aws_iam_openid_connect_provider" "eks" {
+  count = var.enable_oidc_provider ? 1 : 0
+
   url             = aws_eks_cluster.this.identity[0].oidc[0].issuer
   client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [data.tls_certificate.oidc.certificates[0].sha1_fingerprint]
+  thumbprint_list = [data.tls_certificate.oidc[0].certificates[0].sha1_fingerprint]
 
   tags = {
     Name = "${var.cluster_name}-oidc"

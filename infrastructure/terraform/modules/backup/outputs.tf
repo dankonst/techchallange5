@@ -9,6 +9,6 @@ output "bucket_arn" {
 }
 
 output "velero_role_arn" {
-  description = "ARN da role IRSA futura do Velero."
+  description = "ARN da role IRSA do Velero, ou null quando desabilitada."
   value       = local.velero_role_arn
 }

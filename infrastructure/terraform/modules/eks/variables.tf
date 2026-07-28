@@ -23,6 +23,19 @@ variable "private_subnet_ids" {
   type        = list(string)
 }
 
+variable "node_subnet_ids" {
+  description = "Sub-redes opcionais do node group; null reutiliza as sub-redes privadas."
+  type        = list(string)
+  default     = null
+  nullable    = true
+}
+
+variable "enable_oidc_provider" {
+  description = "Cria o provider OIDC usado pelo IRSA."
+  type        = bool
+  default     = true
+}
+
 variable "endpoint_private_access" {
   description = "Habilita o endpoint privado da API."
   type        = bool

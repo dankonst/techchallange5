@@ -32,3 +32,5 @@ existing_eks_cluster_role_arn = null
 existing_eks_node_role_arn    = null
 existing_workload_role_arns   = {}
 existing_velero_role_arn      = null
+enable_workload_irsa          = true
+use_public_node_subnets       = false

@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: solidarytech
+
+resources:
+  - ../../base
+
+images:
+  - name: solidarytech-ngo-service
+    newTag: aws-8988747
+  - name: solidarytech-donation-service
+    newTag: aws-8988747
+  - name: solidarytech-volunteer-service
+    newTag: aws-8988747
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: volunteer-service-config
+    patch: |-
+      - op: replace
+        path: /data/AWS_DYNAMODB_TABLE
+        value: solidarytech-development-volunteers

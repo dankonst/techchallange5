@@ -145,6 +145,18 @@ variable "existing_velero_role_arn" {
   nullable    = true
 }
 
+variable "enable_workload_irsa" {
+  description = "Habilita OIDC e roles IRSA; desativado somente na contingência AWS Academy."
+  type        = bool
+  default     = true
+}
+
+variable "use_public_node_subnets" {
+  description = "Executa apenas os nodes em sub-redes públicas; exceção para o ambiente AWS Academy."
+  type        = bool
+  default     = false
+}
+
 variable "enable_control_plane_logs" {
   description = "Habilita logs do control plane."
   type        = bool

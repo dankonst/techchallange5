@@ -87,12 +87,18 @@ module "eks" {
 
   vpc_id             = module.networking.vpc_id
   private_subnet_ids = module.networking.private_subnet_ids
+  node_subnet_ids = (
+    var.use_public_node_subnets
+    ? module.networking.public_subnet_ids
+    : module.networking.private_subnet_ids
+  )
 
   endpoint_private_access = var.cluster_endpoint_private_access
   endpoint_public_access  = var.cluster_endpoint_public_access
   public_access_cidrs     = var.admin_cidrs
   cluster_role_arn        = var.existing_eks_cluster_role_arn
   node_role_arn           = var.existing_eks_node_role_arn
+  enable_oidc_provider    = var.enable_workload_irsa
 
   enable_control_plane_logs    = var.enable_control_plane_logs
   cluster_log_types            = var.cluster_log_types
@@ -132,7 +138,7 @@ module "rds" {
 }
 
 module "iam" {
-  count  = var.enable_eks ? 1 : 0
+  count  = var.enable_eks && var.enable_workload_irsa ? 1 : 0
   source = "../../modules/iam"
 
   name_prefix        = "${local.name_prefix}-workload"
@@ -156,6 +162,7 @@ module "backup" {
 
   bucket_name_prefix       = "${local.name_prefix}-velero"
   role_name_prefix         = local.name_prefix
+  enable_velero_irsa       = var.enable_workload_irsa
   oidc_provider_arn        = module.eks[0].oidc_provider_arn
   oidc_provider_url        = module.eks[0].oidc_provider_url
   existing_velero_role_arn = var.existing_velero_role_arn

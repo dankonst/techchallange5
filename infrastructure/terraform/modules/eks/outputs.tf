@@ -21,12 +21,12 @@ output "cluster_certificate_authority_data" {
 
 output "oidc_provider_arn" {
   description = "ARN do provider OIDC usado pelo IRSA."
-  value       = aws_iam_openid_connect_provider.eks.arn
+  value       = try(aws_iam_openid_connect_provider.eks[0].arn, null)
 }
 
 output "oidc_provider_url" {
   description = "URL do issuer OIDC."
-  value       = aws_eks_cluster.this.identity[0].oidc[0].issuer
+  value       = var.enable_oidc_provider ? aws_eks_cluster.this.identity[0].oidc[0].issuer : null
 }
 
 output "node_group_name" {

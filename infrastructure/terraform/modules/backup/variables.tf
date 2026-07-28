@@ -13,14 +13,24 @@ variable "role_name_prefix" {
   type        = string
 }
 
+variable "enable_velero_irsa" {
+  description = "Habilita a role IRSA do Velero sem afetar o bucket de backup."
+  type        = bool
+  default     = true
+}
+
 variable "oidc_provider_arn" {
   description = "ARN do provider OIDC do EKS."
   type        = string
+  default     = null
+  nullable    = true
 }
 
 variable "oidc_provider_url" {
   description = "URL do issuer OIDC do EKS."
   type        = string
+  default     = null
+  nullable    = true
 }
 
 variable "kubernetes_namespace" {

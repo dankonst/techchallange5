@@ -2,12 +2,24 @@ data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 data "aws_region" "current" {}
 
+check "velero_irsa_inputs" {
+  assert {
+    condition = (
+      !var.enable_velero_irsa ||
+      (var.oidc_provider_arn != null && var.oidc_provider_url != null)
+    )
+    error_message = "OIDC provider ARN e URL são obrigatórios quando o IRSA do Velero está habilitado."
+  }
+}
+
 locals {
   bucket_name        = lower("${var.bucket_name_prefix}-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.name}")
-  oidc_hostpath      = replace(var.oidc_provider_url, "https://", "")
-  create_velero_role = var.existing_velero_role_arn == null
+  oidc_hostpath      = var.enable_velero_irsa ? replace(var.oidc_provider_url, "https://", "") : null
+  create_velero_role = var.enable_velero_irsa && var.existing_velero_role_arn == null
   velero_role_arn = (
-    var.existing_velero_role_arn != null
+    !var.enable_velero_irsa
+    ? null
+    : var.existing_velero_role_arn != null
     ? var.existing_velero_role_arn
     : aws_iam_role.velero[0].arn
   )
@@ -109,6 +121,8 @@ resource "aws_s3_bucket_policy" "velero" {
 }
 
 data "aws_iam_policy_document" "velero_assume_role" {
+  count = var.enable_velero_irsa ? 1 : 0
+
   statement {
     effect  = "Allow"
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -136,7 +150,7 @@ resource "aws_iam_role" "velero" {
   count = local.create_velero_role ? 1 : 0
 
   name               = "${var.role_name_prefix}-velero"
-  assume_role_policy = data.aws_iam_policy_document.velero_assume_role.json
+  assume_role_policy = data.aws_iam_policy_document.velero_assume_role[0].json
 
   tags = {
     Service = "velero"
