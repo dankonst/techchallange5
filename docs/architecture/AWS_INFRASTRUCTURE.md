@@ -1,12 +1,13 @@
-# Infraestrutura AWS planejada
+# Infraestrutura AWS — development comprovado
 
 ## Escopo e estado
 
-Esta arquitetura representa o código Terraform e o plan autenticado de
-development produzido antes do bloqueio atual. O plan sanitizado resultou em
-`70 add / 0 change / 0 destroy`; nenhum `apply`, bootstrap ou recurso AWS foi
-executado. A contingência de 2026-07-27 validou Kubernetes e observabilidade
-somente no kind local.
+Esta arquitetura representa o código Terraform e o ambiente development
+provisionado após a contingência. O primeiro plan autenticado possuía
+`70 add / 0 change / 0 destroy`. O apply criou 50 recursos e parou na restrição
+`iam:CreateRole`; o state foi preservado. Depois da reutilização das roles
+acadêmicas, o plano final auditado possuía `5 add / 0 change / 0 destroy` e o
+apply concluiu o EKS. O plan pós-apply retornou `No changes`.
 
 Development é o ambiente de demonstração. Production mantém a mesma interface,
 mas seus valores ainda dependem de validação financeira, aprovação executiva,
@@ -60,7 +61,7 @@ flowchart TB
     SM[Secrets Manager<br/>credenciais RDS] --> NGO
     SM --> DON
     ECR --> NG
-    OIDC[EKS OIDC / IRSA] --> NGO
+    OIDC[OIDC / IRSA<br/>production] --> NGO
     OIDC --> DON
     OIDC --> VOL
     OIDC --> S3
@@ -87,15 +88,19 @@ EKS e dos load balancers.
 O endpoint EKS é privado por padrão. O endpoint público exige habilitação
 explícita e uma allowlist diferente de `0.0.0.0/0`.
 
+Na exceção AWS Academy, somente o node group de development usa as duas
+sub-redes públicas com `map_public_ip_on_launch=true`. O control plane e os RDS
+continuam associados às sub-redes privadas. Production preserva nodes privados.
+
 ## Computação e imagens
 
-O EKS usa secrets criptografados por KMS, OIDC para IRSA, EKS Access API,
-IMDSv2 obrigatório e node group gerenciado em sub-redes privadas. Fargate não
-é usado.
+O EKS usa secrets criptografados por KMS, EKS Access API, IMDSv2 obrigatório e
+node group gerenciado. No development acadêmico, OIDC/IRSA foi desabilitado por
+falta de `iam:CreateOpenIDConnectProvider`; production mantém OIDC, IRSA e nodes
+privados. Fargate não é usado.
 
-Development começa com dois nodes `t3.medium`, capacidade suficiente para o
-MVP inicial, mas precisa ser medida quando ArgoCD, Prometheus, Grafana,
-OpenTelemetry e Velero forem instalados. Production parte de três
+Development executa com dois nodes `t3.medium`, nos quais ArgoCD, Prometheus e
+Grafana foram validados. OpenTelemetry e Velero não foram instalados. Production parte de três
 `t3.large`. Spot é opcional nos dois ambientes.
 
 Os três ECR têm nomes fixos solicitados, tags imutáveis, scan no push,
@@ -119,8 +124,8 @@ retenções maiores. Development prioriza custo e recuperação demonstrável.
 
 ## IAM e secrets
 
-Não existem access keys para Pods. OIDC/IRSA restringe cada role ao namespace e
-service account exatos:
+Em production, não existem access keys para Pods. OIDC/IRSA restringe cada role
+ao namespace e service account exatos:
 
 | Workload | Permissões |
 |---|---|
@@ -129,19 +134,27 @@ service account exatos:
 | `volunteer-service` | `DescribeTable`, `PutItem` e `Scan` na tabela Volunteers |
 | `velero` | bucket exclusivo e ações EC2 necessárias a snapshots |
 
-Administradores do EKS devem ser informados por ARN fora do repositório.
-Secrets não serão copiados para manifests Kubernetes.
+No AWS Academy, as roles do cluster e dos nodes foram reutilizadas e não foram
+modificadas. As credenciais temporárias da sessão são criadas fora do Git no
+Secret `solidarytech-aws-academy-runtime`, referenciado somente por Donation e
+Volunteer. As conexões RDS ficam em `solidarytech-database-secrets`; NGO recebe
+somente sua URL de banco. Essa exceção expira com a sessão e não é prática de
+produção.
+
+Administradores do EKS e URIs ECR são informados em runtime. Nenhum Account ID,
+tfvars, state, kubeconfig ou conteúdo de Secret foi versionado.
 
 ## Backup e observabilidade
 
-O módulo de backup cria somente S3 e IAM para a instalação futura do Velero. O
+O módulo de backup criou o S3; a role IRSA do Velero foi desabilitada no
+development acadêmico. O
 bucket é globalmente único por conta/região, versionado, criptografado,
 bloqueado ao público e possui lifecycle configurável. Velero não é instalado.
 
 CloudWatch recebe log groups básicos e, quando habilitado, logs do control
-plane. Prometheus, Grafana, o dashboard e alertas foram implementados apenas no
-cluster local. OpenTelemetry/Jaeger e a integração dessas ferramentas com EKS
-permanecem pendentes.
+plane. Prometheus, Grafana, o dashboard e as duas regras SLO foram validados no
+EKS; o target do donation-service ficou `up`. OpenTelemetry/Jaeger permanece
+pendente.
 
 ## Tags
 

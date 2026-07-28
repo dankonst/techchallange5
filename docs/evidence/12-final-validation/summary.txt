@@ -1,61 +1,83 @@
-Final local validation
-Date: 2026-07-27
+Final validation
+Date: 2026-07-28
 
-Environment:
+Local contingency:
 - Docker Desktop: running
-- kind cluster: solidarytech-local
-- Kubernetes node: Ready, v1.35.0
+- kind container: solidarytech-local-control-plane running
+- local cluster was not stopped during the AWS migration
+
+AWS infrastructure:
+- Terraform development final plan: No changes
+- EKS: ACTIVE, Kubernetes 1.34
+- managed node group: ACTIVE
+- EKS nodes: 2 Ready
+- ECR: 3 repositories and 3 tagged images
+- RDS PostgreSQL: 2 available, 0 publicly accessible
+- SQS: main queue, DLQ and redrive policy present
+- DynamoDB: ACTIVE, PAY_PER_REQUEST
+- S3 backup bucket: accessible and private
+- NAT Gateway: 1 available
+- CloudWatch service log groups: 3
+- resources returned with required FinOps tags: 39
+
+AWS Academy exception:
+- existing academic roles reused for EKS and EC2
+- iam:CreateRole and OIDC/IRSA creation disabled in development
+- node group in public subnets; RDS remains private
+- temporary credentials stored only in runtime Kubernetes Secret
+- production architecture preserves private nodes and IRSA
+- credentials, Account ID, admin IP and secret data omitted
 
 GitOps:
-- Argo CD Application: solidarytech-local
-- revision: ff98bf20b7fcf65f0ec640f2776744e949a6f9e3
+- ArgoCD version: 3.4.2
+- Application: solidarytech-aws
+- repository path: gitops/overlays/development
+- runtime checkpoint revision: b4144bc
 - sync: Synced
 - health: Healthy
 - operation: Succeeded
+- Deployments available: 3/3
+- database initialization Jobs complete: 2/2
 
 Applications:
-- ngo-service Deployment: 1/1
-- donation-service Deployment: 1/1
-- volunteer-service Deployment: 1/1
-- PostgreSQL StatefulSets: 1/1 each
-- DynamoDB Local and LocalStack: Running
-- initialization Jobs: Complete
-- final smoke test: PASS for all health, create, query and local SQS checks
+- NGO health, create and query on RDS: PASS
+- Donation health, create and query on RDS: PASS
+- Donation event on SQS: PASS
+- Volunteer health, create and query: PASS
+- Volunteer direct DynamoDB read: PASS
 
 Observability:
+- kube-prometheus-stack: 86.0.0 deployed
 - Prometheus target donation-service: up
+- SLO rules loaded: 2
 - Grafana database: ok
-- Dashboard: SolidaryTech - Donation SRE
-- availability query: 1 in the recorded 5-minute local window
-- P95 query: approximately 4.75 ms in the recorded local window
-- error budget consumed query: 0% in the recorded local window
+- Dashboard ConfigMap: solidarytech-donation-dashboard
 
-Static/local checks:
-- Docker Compose config: pass
+Repository/static checks:
 - Markdown internal links: pass
-- repository YAML parse: pass
-- actionlint: pass
-- application Kustomize render: pass
-- observability Kustomize render: pass
+- JSON parse: pass
+- tracked YAML parse/lint: pass
+- actionlint 1.7.7: pass
+- base/local/development/observability Kustomize render: pass
 - Kubernetes server-side dry-run: pass
-- dashboard JSON parse: pass
+- PowerShell parser: pass
 - Python compile validation: pass
 - go test: pass (no test files)
 - go vet: pass
 - Terraform fmt check: pass
 - Terraform validate bootstrap/development/production: pass
-- Terraform apply/destroy: not executed
-- AWS commands in contingency: not executed
-
-Repository:
-- branch: main
-- starting HEAD preserved: fdf5a8bc484dcd19ef3e04e74ad633b91124ca66
-- .gitignore restored to the repository version before final staging
-- sensitive filename and content audit: pass
-- local absolute path and internal-process term audit: pass
+- Terraform production/bootstrap/destroy: not executed
 
 Report:
-- docs/FINAL_REPORT.pdf: created and visually inspected
+- docs/FINAL_REPORT.md: updated for the AWS execution
+- docs/FINAL_REPORT.pdf: regenerated
+- PDF signature: valid
 - pages: 9
-- blank pages: none
-- out-of-bounds text blocks: none
+
+Declared pending work:
+- GitHub Actions remote execution
+- distributed tracing
+- Velero installation and restore
+- real failover and secondary region
+- authorized removal of the stale academic access entry
+- video recording

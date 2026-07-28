@@ -7,8 +7,9 @@ registrar doações, persistir a transação e publicar seu evento. Adotamos a
 estratégia **ativo-passivo**.
 
 Tratamos este documento como plano de recuperação, não como evidência de
-failover. A indisponibilidade do AWS Academy impediu provisionamento, backup e
-ensaio na AWS. Não medimos em nuvem os RTOs e RPOs abaixo.
+failover. O ambiente primário de development e o bucket S3 foram
+provisionados, mas Velero, região secundária, restauração e failover não foram
+executados. Portanto, não medimos os RTOs e RPOs abaixo.
 
 ## Objetivos declarados
 

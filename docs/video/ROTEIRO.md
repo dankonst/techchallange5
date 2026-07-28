@@ -27,15 +27,15 @@ Explicar os três domínios:
 - `donation-service` com PostgreSQL e SQS;
 - `volunteer-service` com DynamoDB.
 
-Mostrar a separação entre o ambiente comprovado localmente e a arquitetura AWS
-proposta. Destacar que usamos os mesmos artefatos de aplicação e manifests na
-contingência local.
+Mostrar a progressão Docker Compose → kind de contingência → Amazon EKS.
+Destacar que usamos os mesmos artefatos de aplicação e a mesma base Kustomize.
 
 **Fala sugerida:**
 
 > Separamos as dependências por domínio e evitamos compartilhar banco entre os
 > serviços. No ambiente local usamos PostgreSQL, DynamoDB Local e LocalStack.
-> No desenho AWS, esses componentes correspondem a RDS, DynamoDB e SQS.
+> Na execução AWS, esses componentes foram comprovados como dois RDS privados,
+> DynamoDB e SQS/DLQ.
 
 ## 3. Terraform e FinOps — 2 minutos
 
@@ -45,14 +45,17 @@ contingência local.
 Mostrar os módulos de networking, EKS, ECR, RDS, SQS, DynamoDB, IAM,
 observabilidade e backup.
 
-Apresentar o resultado:
+Apresentar o plano inicial e o plano acadêmico final:
 
 ```text
 Plan: 70 to add, 0 to change, 0 to destroy.
+Plan: 5 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+No changes. Your infrastructure matches the configuration.
 ```
 
-Explicar que o plan comprova a arquitetura proposta, mas não representa
-provisionamento.
+Explicar a reutilização das roles acadêmicas, a ausência de criação IAM/OIDC e
+a preservação do state.
 
 Na parte de FinOps, destacar as tags `Project`, `Environment`, `CostCenter`,
 `ManagedBy`, `Owner` e `Workload`, além dos principais direcionadores: EKS,
@@ -64,10 +67,10 @@ nodes, RDS e NAT Gateway.
 
 **Fala sugerida:**
 
-> Durante a janela final, o AWS Academy permaneceu no estado “account is still
-> in cleanup”. Mantivemos o Terraform e o plan como evidência da arquitetura e
-> adotamos um cluster kind local para demonstrar Kubernetes, GitOps,
-> observabilidade e SRE. Nenhum recurso AWS foi provisionado.
+> O AWS Academy permaneceu no estado “account is still in cleanup” e adotamos
+> kind como contingência. Quando o laboratório voltou, retomamos o state. O
+> bloqueio de CreateRole foi contornado com roles acadêmicas existentes, sem
+> modificá-las, e concluímos o EKS com zero destroy.
 
 Evitar atribuir uma causa além da mensagem apresentada na tela.
 
@@ -76,21 +79,19 @@ Evitar atribuir uma causa além da mensagem apresentada na tela.
 **Tela:** terminal.
 
 ```powershell
-$k = "$env:USERPROFILE\.kube\solidarytech-local.config"
-kubectl --kubeconfig $k --context kind-solidarytech-local get nodes
-kubectl --kubeconfig $k --context kind-solidarytech-local `
-  -n solidarytech get pods,services
+$k = "$env:USERPROFILE\.kube\solidarytech-development.config"
+kubectl --kubeconfig $k config current-context
+kubectl --kubeconfig $k get nodes
+kubectl --kubeconfig $k -n solidarytech get deployments,pods,services
 ```
 
 Mostrar:
 
-- node `Ready`;
+- dois nodes `Ready`;
 - namespace `solidarytech`;
 - três microsserviços `Running`;
-- dois PostgreSQL;
-- DynamoDB Local;
-- LocalStack;
-- Jobs de inicialização concluídos.
+- dois Jobs de schema concluídos;
+- RDS, SQS e DynamoDB comprovados pelo smoke.
 
 Explicar brevemente probes, requests/limits, execução non-root e
 PodDisruptionBudget do `donation-service`.
@@ -100,8 +101,7 @@ PodDisruptionBudget do `donation-service`.
 **Tela:** ArgoCD e, em seguida, terminal.
 
 ```powershell
-kubectl --kubeconfig $k --context kind-solidarytech-local `
-  -n argocd get application solidarytech-local -o wide
+kubectl --kubeconfig $k -n argocd get application solidarytech-aws -o wide
 ```
 
 Mostrar `Synced`, `Healthy` e operação `Succeeded`.
@@ -109,19 +109,17 @@ Mostrar `Synced`, `Healthy` e operação `Succeeded`.
 **Fala sugerida:**
 
 > O estado desejado está organizado em Kustomize. O ArgoCD reconciliou os
-> Deployments dos microsserviços a partir de um snapshot Git local usado na
-> contingência. Não aplicamos diretamente os Deployments para obter o estado
-> final.
+> Deployments dos microsserviços a partir de `origin/main`, usando
+> `gitops/overlays/development`. Os URIs ECR são injetados em runtime e os
+> Secrets não entram no Git.
 
 ## 7. Microsserviços e smoke test — 3 minutos
 
 **Tela:** terminal.
 
 ```powershell
-Get-Content -Raw -Encoding UTF8 scripts/smoke-local.py |
-  kubectl --kubeconfig $k --context kind-solidarytech-local `
-    -n solidarytech exec -i deployment/volunteer-service -- `
-    env PYTHONIOENCODING=utf-8 python -
+$env:KUBECONFIG = $k
+.\scripts\smoke-aws.ps1
 ```
 
 Enquanto o teste executa, explicar cada passo:
@@ -129,8 +127,8 @@ Enquanto o teste executa, explicar cada passo:
 1. health do NGO, Donation e Volunteer;
 2. criação e consulta de ONG;
 3. criação e consulta de doação;
-4. recebimento do evento na fila SQS local;
-5. criação e consulta de voluntário.
+4. recebimento do evento na SQS;
+5. criação, consulta e leitura direta do voluntário no DynamoDB.
 
 Encerrar a seção mostrando todos os resultados `PASS`.
 
@@ -141,13 +139,13 @@ Encerrar a seção mostrando todos os resultados `PASS`.
 Se os acessos locais precisarem ser reabertos:
 
 ```powershell
-kubectl --kubeconfig $k --context kind-solidarytech-local `
+kubectl --kubeconfig $k `
   -n monitoring port-forward `
   service/monitoring-kube-prometheus-prometheus 19090:9090
 ```
 
 ```powershell
-kubectl --kubeconfig $k --context kind-solidarytech-local `
+kubectl --kubeconfig $k `
   -n monitoring port-forward service/monitoring-grafana 13000:80
 ```
 

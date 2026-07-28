@@ -41,7 +41,7 @@ surgirem novas evidências e atualizar este documento junto com a arquitetura.
 | D34 | RDS desligável por domínio | NGO e Donation permanecem separados, porém cada instância pode ser desabilitada se uma quota acadêmica exigir. | Aceita |
 | D35 | Preflight online fail-safe | Token inválido encerra consultas AWS subsequentes; resultados regionais e da LabRole permanecem pendentes em vez de serem presumidos. | Aceita |
 | D36 | PostgreSQL 16.9 no RDS de development | PostgreSQL 16.3 não é oferecido em `us-east-1`; 16.9 é a menor versão 16.x retornada e foi confirmada com `db.t4g.micro`. A imagem Docker local 16.3 permanece independente. | Aceita |
-| D37 | Roles dedicadas no primeiro plano autenticado | A trust da LabRole aceita EKS e EC2, mas policies customizadas e permissões do executor não são legíveis. Reutilização permanece hipótese até um bloqueio real e análise específica. | Aceita |
+| D37 | Roles dedicadas no primeiro plano autenticado | A trust da LabRole aceita EKS e EC2, mas policies customizadas e permissões do executor não são legíveis. Reutilização permanece hipótese até um bloqueio real e análise específica. | Substituída por D46 |
 | D38 | Chaves estáticas em `for_each` com valores pós-apply | Regras RDS usam um mapa com chave estática e Security Group EKS como valor, permitindo planejar dependências ainda desconhecidas sem `-target`. | Aceita |
 | D39 | Contingência local por indisponibilidade do AWS Academy | Após mais de uma hora em `account is still in cleanup`, o prazo exige interromper dependências de nuvem sem alterar o Terraform ou alegar provisionamento. | Aceita |
 | D40 | kind como Kubernetes de contingência | Docker Desktop não expunha Kubernetes e kind foi o primeiro ambiente disponível após a ordem de detecção definida. O cluster dedicado evita o contexto EKS anterior. | Aceita |
@@ -50,9 +50,17 @@ surgirem novas evidências e atualizar este documento junto com a arquitetura.
 | D43 | Tracing adiado sem evidência simulada | ArgoCD, smoke tests, Prometheus, Grafana e relatório têm prioridade. A configuração do Collector fica preservada, mas trace só será declarado após implantação e teste reais. | Aceita |
 | D44 | DR ativo-passivo documental | `us-east-1` é primária e um root/state isolado poderá reutilizar os módulos em região secundária configurável. Replicação e failover permanecem lacunas explícitas. | Aceita |
 | D45 | CI de contingência sem ECR | O workflow testa, valida, constrói e executa Trivy nas imagens locais, sem login ou publicação em registry AWS. | Aceita |
+| D46 | Roles acadêmicas reutilizadas no EKS | O bloqueio real de `iam:CreateRole` foi contornado com roles existentes cuja trust e PassRole foram comprovadas; elas não são modificadas. | Aceita para development Academy |
+| D47 | Sem OIDC/IRSA no AWS Academy | `iam:CreateOpenIDConnectProvider` é negado. Credenciais temporárias ficam em Secret runtime somente para Donation/Volunteer; production preserva IRSA. | Exceção temporária |
+| D48 | Nodes públicos somente no development Academy | Duas sub-redes públicas com IP automático evitam NodeCreationFailure; control plane/RDS continuam privados e production mantém nodes privados. | Exceção temporária |
+| D49 | URIs ECR injetados na Application | Account ID não entra no Git; o bootstrap consulta os três ECR e configura overrides Kustomize no objeto ArgoCD. | Aceita |
+| D50 | Schemas RDS por Jobs GitOps | Jobs declarativos executam os schemas SQL existentes antes dos Deployments e usam URLs obtidas de Secret, sem credenciais no manifest. | Aceita |
+| D51 | Access entry antiga preservada | A proibição de excluir recursos impediu remover uma entry de conta acadêmica anterior; ela permanece pendente de janela autorizada. | Risco aceito temporariamente |
 
 ## Governança
 
 Antes de alterarmos uma decisão aceita, registraremos a motivação, as
 alternativas, o impacto no prazo e as evidências que sustentam a mudança.
-Qualquer provisionamento continua sujeito a revisão e autorização explícita.
+O provisionamento de development foi autorizado e concluído. Mudanças futuras,
+production, bootstrap, exclusões e destroy continuam sujeitos a revisão e
+autorização explícita.

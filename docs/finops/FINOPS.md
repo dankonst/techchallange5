@@ -2,9 +2,9 @@
 
 ## Princípio
 
-Como não provisionamos recursos AWS, não geramos nem medimos custos de nuvem
-nesta contingência. Usamos o plan para identificar direcionadores, sem
-tratá-lo como fatura ou estimativa comercial.
+Provisionamos development na AWS, mas não coletamos fatura nem produzimos uma
+estimativa comercial. O plan e o inventário real identificam os direcionadores;
+39 recursos foram retornados com as tags FinOps obrigatórias.
 
 ## Principais direcionadores
 
@@ -23,19 +23,20 @@ Detalhes por recurso estão em `TERRAFORM_COST_DRIVERS.md`.
 
 - tags obrigatórias: Project, Environment, CostCenter, ManagedBy, Owner e
   Workload;
-- budget e alertas antes do primeiro apply;
+- budget e alertas antes de uma operação de production;
 - plan revisado por custo e destruição;
 - ECR sem tags mutáveis e com lifecycle;
 - retenções distintas em development e production;
 - desligamento de ambientes demonstrativos após a gravação;
 - produção somente com aprovação financeira/executiva.
 
-## Contingência local
+## Execuções local e AWS
 
 Na contingência usamos kind, ArgoCD, Prometheus e Grafana sobre a capacidade
 disponível no Docker Desktop. Esse ambiente não representa sizing de EKS. As
-métricas de CPU e memória orientam uma medição futura, mas não dimensionam
-instâncias sem carga representativa.
+métricas de CPU e memória orientam a comparação. No EKS, dois `t3.medium`
+suportaram ArgoCD, workloads, Prometheus e Grafana durante a validação, mas
+isso não representa dimensionamento com carga de produção.
 
 ## Próximos passos
 

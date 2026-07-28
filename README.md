@@ -11,24 +11,32 @@ serviço.
 
 ## Estado da entrega
 
-Comprovamos a aplicação em dois ambientes locais:
+Comprovamos a aplicação em três execuções:
 
 - Docker Compose, com os três serviços executando como usuário não root;
-- cluster kind `solidarytech-local`, com ArgoCD, Prometheus e Grafana.
+- cluster kind `solidarytech-local`, preservado como contingência;
+- Amazon EKS 1.34, com dois nodes `Ready`, ArgoCD, Prometheus e Grafana.
 
 No Kubernetes, validamos os três microsserviços em estado `Running`, dois
 PostgreSQL independentes, DynamoDB Local, LocalStack/SQS e o fluxo completo de
 criação e consulta de ONGs, doações e voluntários. O ArgoCD reconciliou a
 aplicação como `Synced` e `Healthy`.
 
-Também estruturamos a infraestrutura AWS em módulos Terraform. Executamos
-`terraform fmt`, `terraform validate` e um plan autenticado de development com
-`70 add, 0 change e 0 destroy`.
+Depois da contingência inicial causada por `account is still in cleanup`, o
+AWS Academy voltou. O primeiro apply preservou 50 recursos e parou na restrição
+esperada de `iam:CreateRole`. Reutilizamos roles acadêmicas compatíveis,
+auditamos um novo plano com `5 add, 0 change e 0 destroy` e concluímos o EKS sem
+criar ou modificar roles IAM.
 
-O AWS Academy permaneceu bloqueado no estado `account is still in cleanup`
-durante a janela final de execução. Mantivemos a infraestrutura AWS como código
-validado e planejado e utilizamos Kubernetes local como contingência técnica.
-Não provisionamos EKS, RDS, ECR ou qualquer outro recurso AWS.
+O ambiente AWS validado contém VPC, sub-redes, NAT Gateway, três ECR, EKS,
+dois RDS PostgreSQL privados, SQS/DLQ, DynamoDB, S3 e CloudWatch. As imagens
+foram publicadas com a tag `aws-8988747`; a Application `solidarytech-aws`
+ficou `Synced`, `Healthy` e `Succeeded`; e o smoke test confirmou PostgreSQL,
+SQS e DynamoDB reais.
+
+No AWS Academy, os nodes de development usam sub-redes públicas e os workloads
+Donation/Volunteer recebem credenciais temporárias por Secret Kubernetes. Essa
+é uma exceção acadêmica: production preserva nodes privados e IRSA.
 
 ## Microsserviços
 
@@ -44,11 +52,11 @@ healthchecks e UID/GID 10001.
 ## Componentes principais
 
 - Docker e Docker Compose;
-- Kubernetes com kind;
+- Kubernetes com kind e Amazon EKS;
 - Kustomize e ArgoCD;
 - Terraform;
 - GitHub Actions e Trivy;
-- PostgreSQL, DynamoDB Local e LocalStack;
+- PostgreSQL/DynamoDB/SQS locais e serviços gerenciados AWS;
 - Prometheus e Grafana;
 - documentação de SRE, FinOps, ITSM, PCN e Disaster Recovery.
 
@@ -100,12 +108,25 @@ Organizamos os manifests em:
 
 - `gitops/base/`;
 - `gitops/overlays/local/`;
+- `gitops/overlays/development/`;
 - `gitops/argocd/applications/solidarytech-local.yaml`.
 
 O overlay local utiliza imagens `:local`, dependências locais e valores
 fictícios. Os Deployments possuem probes, requests/limits, ServiceAccounts e
 security context non-root. O `donation-service` também possui
 PodDisruptionBudget.
+
+No EKS, os Secrets são criados fora do Git:
+
+```powershell
+$env:KUBECONFIG = "$env:USERPROFILE\.kube\solidarytech-development.config"
+.\scripts\bootstrap-aws-academy-secrets.ps1
+.\scripts\bootstrap-aws-argocd-application.ps1
+.\scripts\smoke-aws.ps1
+```
+
+O primeiro script exige credenciais temporárias no ambiente e não imprime nem
+versiona os valores. Em produção, os workloads devem usar IRSA.
 
 O smoke test do cluster pode ser repetido com o kubeconfig local dedicado:
 
@@ -117,7 +138,7 @@ Get-Content -Raw -Encoding UTF8 scripts/smoke-local.py |
     env PYTHONIOENCODING=utf-8 python -
 ```
 
-## Terraform sem provisionamento
+## Terraform
 
 Mantivemos o código validado em `infrastructure/terraform/`. Para repetir as
 verificações locais:
@@ -129,8 +150,9 @@ terraform -chdir=infrastructure/terraform/environments/development validate
 terraform -chdir=infrastructure/terraform/environments/production validate
 ```
 
-Esses comandos não provisionam recursos. `terraform apply` e
-`terraform destroy` exigem autorização e uma sessão AWS válida.
+Esses comandos de validação não provisionam recursos. O apply autorizado de
+development já foi executado e convergiu para `No changes`. Production,
+bootstrap e `terraform destroy` não foram executados.
 
 ## Documentação e evidências
 

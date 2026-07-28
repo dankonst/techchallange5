@@ -2,7 +2,7 @@
 
 Data: 2026-07-27
 
-Status: contingência local ativa
+Status: resolvido; contingência local preservada
 
 ## Sintoma
 
@@ -13,10 +13,11 @@ a mensagem:
 
 Não foi possível iniciar a conta do laboratório dentro da janela da entrega.
 
-## Impacto
+## Impacto durante o bloqueio
 
 - o `terraform apply` não pode ser executado;
-- EKS, RDS, ECR, VPC e os demais recursos AWS não foram provisionados;
+- naquele momento, EKS, RDS, ECR, VPC e os demais recursos AWS não foram
+  provisionados;
 - não há ambiente AWS disponível para validar workloads ou GitOps;
 - o Terraform existente e o plano 70/0/0 permanecem preservados como evidência
   da arquitetura proposta.
@@ -32,12 +33,27 @@ priorizamos:
 4. Prometheus, Grafana e práticas de SRE;
 5. tracing somente após o caminho principal funcionar.
 
-O ambiente local valida workloads, configuração, GitOps e operação, mas não
-comprova provisionamento AWS. No relatório final distinguimos:
+O ambiente local validou workloads, configuração, GitOps e operação durante a
+indisponibilidade.
+
+## Retomada
+
+Quando o laboratório voltou, o Terraform criou os recursos que não dependiam
+de novas roles e parou em `iam:CreateRole`. O state e os recursos foram
+preservados. Reutilizamos roles acadêmicas com trust para EKS/EC2, desabilitamos
+OIDC/IRSA somente em development e executamos um novo plano com
+`5 add / 0 change / 0 destroy`.
+
+O EKS, node group, imagens ECR, ArgoCD, workloads, smoke tests e observabilidade
+foram validados. Os detalhes sanitizados estão em
+`docs/evidence/09-aws-deployment/`.
+
+No relatório final distinguimos:
 
 - funcionalidades comprovadas localmente;
 - arquitetura AWS comprovada por código e `terraform plan`;
-- recursos AWS não provisionados devido à indisponibilidade do laboratório.
+- recursos AWS efetivamente provisionados após a retomada;
+- itens ainda pendentes, como tracing, Velero/restore e failover.
 
 ## Evidências
 
