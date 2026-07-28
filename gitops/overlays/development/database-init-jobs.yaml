@@ -3,6 +3,9 @@ kind: Job
 metadata:
   name: ngo-database-init
   namespace: solidarytech
+  labels:
+    app.kubernetes.io/part-of: solidarytech
+    environment: development
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
@@ -64,6 +67,9 @@ kind: Job
 metadata:
   name: donation-database-init
   namespace: solidarytech
+  labels:
+    app.kubernetes.io/part-of: solidarytech
+    environment: development
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:

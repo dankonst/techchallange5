@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$evidenceDirectory = Join-Path $projectRoot 'docs\evidence\08-aws-runtime'
+$evidenceDirectory = Join-Path $projectRoot 'docs\evidence\09-aws-deployment'
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $reportPath = Join-Path $evidenceDirectory "smoke-test-$timestamp.txt"
 $report = [System.Collections.Generic.List[string]]::new()

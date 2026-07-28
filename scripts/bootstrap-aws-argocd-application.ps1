@@ -74,7 +74,7 @@ $application = [ordered]@{
         source      = [ordered]@{
             repoURL        = $RepositoryUrl
             targetRevision = $Revision
-            path           = 'gitops/overlays/aws'
+            path           = 'gitops/overlays/development'
             kustomize      = [ordered]@{
                 images = @($imageOverrides)
             }

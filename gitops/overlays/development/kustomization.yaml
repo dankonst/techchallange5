@@ -1,0 +1,61 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: solidarytech
+
+resources:
+  - ../../base
+  - database-init-jobs.yaml
+
+images:
+  - name: solidarytech-ngo-service
+    newTag: aws-8988747
+  - name: solidarytech-donation-service
+    newTag: aws-8988747
+  - name: solidarytech-volunteer-service
+    newTag: aws-8988747
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: volunteer-service-config
+    patch: |-
+      - op: replace
+        path: /data/AWS_DYNAMODB_TABLE
+        value: solidarytech-development-volunteers
+  - target:
+      kind: Deployment
+      name: ngo-service
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/containers/0/envFrom
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: DATABASE_URL
+            valueFrom:
+              secretKeyRef:
+                name: solidarytech-database-secrets
+                key: NGO_DATABASE_URL
+  - target:
+      kind: Deployment
+      name: donation-service
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/envFrom/1/secretRef/name
+        value: solidarytech-aws-academy-runtime
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: DATABASE_URL
+            valueFrom:
+              secretKeyRef:
+                name: solidarytech-database-secrets
+                key: DONATION_DATABASE_URL
+  - target:
+      kind: Deployment
+      name: volunteer-service
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/envFrom/1/secretRef/name
+        value: solidarytech-aws-academy-runtime

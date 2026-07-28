@@ -1,0 +1,17 @@
+SolidaryTech AWS deployment smoke test
+Timestamp: 2026-07-28T03:07:30.3629745Z
+Run ID: bcf65bc4f395
+Account ID, endpoints, IPs e credenciais: omitted
+
+[PASS] NGO health
+[PASS] NGO PostgreSQL
+[PASS] Donation health
+[PASS] Donation PostgreSQL
+[PASS] Volunteer health
+[PASS] Volunteer DynamoDB API
+[PASS] Donation SQS event
+[PASS] Volunteer DynamoDB direct read
+[PASS] ArgoCD Synced / Healthy / Succeeded
+[PASS] EKS nodes Ready = 2
+
+Summary: PASS
