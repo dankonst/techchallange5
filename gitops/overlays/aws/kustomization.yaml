@@ -5,6 +5,7 @@ namespace: solidarytech
 
 resources:
   - ../../base
+  - database-init-jobs.yaml
 
 images:
   - name: solidarytech-ngo-service
